@@ -1,0 +1,116 @@
+Turbo Assembler	 Version 3.0	    01/13/26 19:06:09	    Page 1
+254.asm
+
+
+
+      1	0000			     .MODEL SMALL
+      2	0000			     .STACK 100h
+      3	0000			     .DATA
+      4	0000  145A789F			 NR1 dd	145A789Fh
+      5	0004  92457ABC			 NR2 dd	92457ABCh
+      6	0008  ????????			 RES dd	?
+      7	000C			     .CODE
+      8
+      9	0000			     AFIS PROC
+     10	0000  BB 000A			 MOV BX, 10
+     11	0003  B9 0000			 MOV CX, 0
+     12
+     13	0006			     ET1: ; ---	INCEPUT	BUCLA DE IMPARTIRE ---
+     14
+     15					 ; --- PASUL 1:	Prelucram partea de SUS	(RES+2)	---
+     16	0006  A1 000Ar			 MOV AX, WORD PTR [RES + 2]
+     17	0009  33 D2			 XOR DX, DX
+     18	000B  F7 F3			 DIV BX
+     19	000D  A3 000Ar			 MOV WORD PTR [RES + 2], AX ; Salvam catul inapoi in High Word
+     20								    ; DX are restul care se duce la pasul 2
+     21
+     22					 ; --- PASUL 2:	Prelucram partea de JOS	(RES) ---
+     23	0010  A1 0008r			 MOV AX, WORD PTR [RES]
+     24	0013  F7 F3			 DIV BX			    ; Imparte DX:AX la 10
+     25	0015  A3 0008r			 MOV WORD PTR [RES], AX	    ; Salvam catul inapoi in Low Word
+     26
+     27					 ; --- PASUL 3:	Salvam cifra unitatilor	---
+     28	0018  52			 PUSH DX
+     29	0019  41			 INC CX
+     30
+     31					 ; --- PASUL 4:	Verificam daca tot numarul a ajuns 0 ---
+     32	001A  A1 0008r			 MOV AX, WORD PTR [RES]
+     33	001D  0B 06 000Ar		 OR AX,	WORD PTR [RES +	2]  ; Verificam	daca AMBELE parti sunt 0
+     34
+     35					 ; *** CORECTIA	CRITICA	AICI: ***
+     36	0021  75 E3			 JNZ ET1		    ; Daca NU e	zero, ne intoarcem la ET1 sa mai impartim o data!
+     37								    ; Daca e zero, continuam in	jos (spre afisare)
+     38
+     39					 ; --- PASUL 5:	Afisarea (Aici ajungem doar cand numarul e 0) ---
+     40	0023			     PRINT_LOOP:
+     41	0023  5A			 POP DX
+     42	0024  B4 02			 MOV AH, 02h
+     43	0026  80 C2 30			 ADD DL, '0'
+     44	0029  CD 21			 INT 21h
+     45	002B  E2 F6			 LOOP PRINT_LOOP	    ; Decrementeaza CX si repeta pana se termina cifrele
+     46
+     47	002D  C3			 RET
+     48	002E			     AFIS ENDP
+     49
+     50	002E			     START:
+     51	002E  B8 0000s			 MOV AX, @DATA
+     52	0031  8E D8			 MOV DS, AX
+     53
+     54					 ; Adunarea (Corecta)
+     55	0033  A1 0000r			 MOV AX, WORD PTR [NR1]
+     56	0036  03 06 0004r		 ADD AX, WORD PTR [NR2]
+     57	003A  A3 0008r			 MOV WORD PTR [RES], AX
+Turbo Assembler	 Version 3.0	    01/13/26 19:06:09	    Page 2
+254.asm
+
+
+
+     58
+     59	003D  A1 0002r			 MOV AX, WORD PTR [NR1 + 2]
+     60	0040  13 06 0006r		 ADC AX, WORD PTR [NR2 + 2]
+     61	0044  A3 000Ar			 MOV WORD PTR [RES + 2], AX
+     62
+     63	0047  E8 FFB6			 CALL AFIS
+     64
+     65	004A  B4 4C			 MOV AH, 4Ch
+     66	004C  CD 21			 INT 21h
+     67				     END START
+Turbo Assembler	 Version 3.0	    01/13/26 19:06:09	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/13/26"
+??FILENAME			  Text	 "254	  "
+??TIME				  Text	 "19:06:09"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 254
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+AFIS				  Near	 _TEXT:0000
+ET1				  Near	 _TEXT:0006
+NR1				  Dword	 DGROUP:0000
+NR2				  Dword	 DGROUP:0004
+PRINT_LOOP			  Near	 _TEXT:0023
+RES				  Dword	 DGROUP:0008
+START				  Near	 _TEXT:002E
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  000C Word	  Public  DATA
+_TEXT				  16  004E Word	  Public  CODE
+

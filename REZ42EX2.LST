@@ -1,0 +1,81 @@
+Turbo Assembler	 Version 3.0	    11/12/25 19:05:24	    Page 1
+Rez42ex2.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack
+      3	0000			     .data
+      4
+      5	0000  0AF3		     Nr1 dw 0AF3h ; 2803
+      6
+      7	0002			     .code
+      8	0000			     start:
+      9	0000  B8 0000s		     mov ax, @data
+     10	0003  8E D8		     mov ds,ax
+     11
+     12				     ;Pregatire	impartire
+     13	0005  A1 0000r		     mov ax, Nr1
+     14	0008  BB 000A		     mov bx,10
+     15	000B  B9 0000		     mov cx, 0
+     16
+     17				     ;Impartire
+     18	000E			     et1:
+     19	000E  BA 0000		     mov dx,0
+     20	0011  F7 F3		      div bx
+     21	0013  52		      push dx
+     22	0014  41		      inc cx
+     23	0015  3D 0000		      cmp ax,0
+     24	0018  75 F4		      jne et1
+     25
+     26				     ;Print
+     27	001A  B4 02		     mov ah,02h	     ; pntru afisare folosim intreruperi , o bucata de cod scrisa si salvata , iar  +
+     28				     adresa primei intrsuctiuni,
+     29	001C			     et2:
+     30	001C  5A		     pop dx	     ;o	sa o ggasim intr un ivt	02h asisearza un caracter 01 citest un caracter	si  +
+     31				     09	rinteaza un sir	de caractere
+     32	001D  80 C2 30		     add dl,'0'	     ;trebuie sa adaugam 30 ca este ocdul ascii	a lui 0	ca sa afisam numarul nu	    +
+     33				     codul ascii al nuamrului putem folosi 30h sau '0'
+     34	0020  CD 21		     int 21h	     ; 02h in ah afiseaza ca se	afla in	dl in asci
+     35	0022  E2 F8		     loop et2
+     36
+     37				     ;Final
+     38	0024  B4 4C		     mov ah,4ch
+     39	0026  CD 21		     int 21h
+     40				     end start
+Turbo Assembler	 Version 3.0	    11/12/25 19:05:24	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11/12/25"
+??FILENAME			  Text	 "Rez42ex2"
+??TIME				  Text	 "19:05:24"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 REZ42EX2
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+ET1				  Near	 _TEXT:000E
+ET2				  Near	 _TEXT:001C
+NR1				  Word	 DGROUP:0000
+START				  Near	 _TEXT:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0400 Para	  Stack	  STACK
+  _DATA				  16  0002 Word	  Public  DATA
+_TEXT				  16  0028 Word	  Public  CODE
+

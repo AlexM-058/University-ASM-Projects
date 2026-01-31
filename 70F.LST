@@ -1,0 +1,173 @@
+Turbo Assembler	 Version 3.0	    12/17/25 19:26:16	    Page 1
+70f.asm
+
+
+
+      1	0000			     ﻿.model small
+      2	0000			     .stack 100h
+      3
+      4	0000			     .data
+      5	0000  0009		     nr	     dw	9
+      6	0002  30 20 31 24 14*(00)    msg     db	'0 1$',	20 dup(0)  ; text + terminator + buffer	pentru numere
+      7	001A  06*(00)		     buffer  db	6 dup(0)			; buffer temporar pentru conversie
+      8	0020  0001		     num1    dw	1
+      9	0022  0000		     num2    dw	0
+     10	0024  ????		     count dw  ?
+     11
+     12	0026			     .code
+     13	0000			     fibonaci proc near
+     14	0000  50		     push ax
+     15	0001  53		     push bx
+     16	0002  51		     push cx
+     17	0003  52		     push dx
+     18	0004  A1 0000r		     mov ax , nr
+     19	0007  A3 0024r		     mov count , ax
+     20
+     21	000A			     fibonaci_loop :
+     22	000A  83 3E 0024r 00	     cmp count,	0
+     23	000F  74 1B		     je	gata
+     24	0011  A1 0020r		     mov ax, num1
+     25	0014  8B D0		     mov dx, ax
+     26	0016  8B 1E 0022r	     mov bx, num2
+     27	001A  03 C3		     add ax,bx
+     28	001C  A3 0020r		     mov num1, ax
+     29	001F  89 16 0022r	     mov num2, dx
+     30	0023  FF 0E 0024r	     dec count
+     31	0027  E8 0007		     call near ptr add_number
+     32	002A  EB DE		     jmp fibonaci_loop
+     33
+     34	002C			     gata :
+     35	002C  5A			 pop dx
+     36	002D  59			 pop cx
+     37	002E  5B			 pop bx
+     38	002F  58			 pop ax
+     39	0030  C3		     ret
+     40	0031			     fibonaci endp
+     41	0031			     add_number	proc near
+     42	0031  50		     push ax	     ; Salvam contextul	pentru IZOLARE
+     43	0032  53			 push bx
+     44	0033  51			 push cx
+     45	0034  52			 push dx
+     46	0035  56			 push si
+     47	0036  57			 push di
+     48					 ; gasim sfarsitul stringului (terminator $)
+     49	0037			     find_loop:
+     50	0037  80 3C 24			 cmp byte ptr [si], '$'
+     51	003A  74 03			 je check_space
+     52	003C  46			 inc si
+     53	003D  EB F8			 jmp find_loop
+     54
+     55	003F			     check_space:
+     56
+     57	003F  C6 04 20			  mov byte ptr [si], ' '
+Turbo Assembler	 Version 3.0	    12/17/25 19:26:16	    Page 2
+70f.asm
+
+
+
+     58					 ; daca	nu e primul numar, punem spatiu
+     59	0042  81 FE 0002r		 cmp si, offset	msg; dupa 'Teste de scriere' (lungime text)
+     60	0046  76 01			 jbe no_space
+     61	0048  46			 inc si
+     62	0049			     no_space:
+     63
+     64	0049  BF 001Ar			 lea di, buffer
+     65	004C  B9 0000			 mov cx, 0
+     66	004F  BD 000A			 mov bp, 10	     ; baza pentru div
+     67
+     68	0052			     conv_loop:
+     69	0052  BA 0000			 mov dx, 0
+     70	0055  33 D2			 xor dx,dx
+     71	0057  F7 F5			 div bp
+     72	0059  80 C2 30			 add dl, '0'
+     73	005C  88 15			 mov [di], dl
+     74	005E  47			 inc di
+     75	005F  41			 inc cx
+     76	0060  3D 0000			 cmp ax, 0
+     77	0063  75 ED			 jne conv_loop
+     78
+     79	0065			     copy_back:
+     80	0065  4F			 dec di
+     81	0066  8A 05			 mov al, [di]
+     82	0068  88 04			 mov [si], al
+     83	006A  46			 inc si
+     84	006B  E2 F8			 loop copy_back
+     85
+     86	006D  C6 04 24			 mov byte ptr [si], '$'	  ; actualizam terminatorul
+     87	0070  5F			pop di
+     88	0071  5E			pop si
+     89	0072  5A			 pop dx
+     90	0073  59			 pop cx
+     91	0074  5B			 pop bx
+     92	0075  58			 pop ax
+     93	0076  C3			 ret
+     94	0077			     add_number	endp
+     95
+     96	0077			     afisString	proc near
+     97	0077  B4 09			 mov ah, 09h
+     98	0079  BA 0002r			 lea dx, msg
+     99	007C  CD 21			 int 21h
+    100	007E  C3			 ret
+    101	007F			     afisString	endp
+    102
+    103	007F			     start:
+    104	007F  B8 0000s			 mov ax, @data
+    105	0082  8E D8			 mov ds, ax
+    106
+    107	0084  BE 0002r			 lea si, msg
+    108
+    109	0087  E8 FF76			 call fibonaci
+    110	008A  E8 FFEA			 call afisString
+    111
+    112	008D  B4 4C			 mov ah, 4Ch
+    113	008F  CD 21			 int 21h
+    114				     end start
+Turbo Assembler	 Version 3.0	    12/17/25 19:26:16	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "12/17/25"
+??FILENAME			  Text	 "70f	  "
+??TIME				  Text	 "19:26:16"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 70F
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+ADD_NUMBER			  Near	 _TEXT:0031
+AFISSTRING			  Near	 _TEXT:0077
+BUFFER				  Byte	 DGROUP:001A
+CHECK_SPACE			  Near	 _TEXT:003F
+CONV_LOOP			  Near	 _TEXT:0052
+COPY_BACK			  Near	 _TEXT:0065
+COUNT				  Word	 DGROUP:0024
+FIBONACI			  Near	 _TEXT:0000
+FIBONACI_LOOP			  Near	 _TEXT:000A
+FIND_LOOP			  Near	 _TEXT:0037
+GATA				  Near	 _TEXT:002C
+MSG				  Byte	 DGROUP:0002
+NO_SPACE			  Near	 _TEXT:0049
+NR				  Word	 DGROUP:0000
+NUM1				  Word	 DGROUP:0020
+NUM2				  Word	 DGROUP:0022
+START				  Near	 _TEXT:007F
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  0026 Word	  Public  DATA
+_TEXT				  16  0091 Word	  Public  CODE
+

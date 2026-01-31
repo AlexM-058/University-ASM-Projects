@@ -1,0 +1,377 @@
+Turbo Assembler	 Version 3.0	    01/14/26 14:58:46	    Page 1
+29.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 100
+      3	0000			     .data
+      4	0000  ????			     rez dw ?
+      5	0002  0A*(CE)			     rez1 db 10	dup(0CEh)
+      6	000C  00			     rez2 db 0
+      7	000D  FFFF			     rez3 dw 0FFFFH
+      8	000F  0003			     rez4 dw 3
+      9	0011  001C			     rez5 dw 28
+     10	0013  0002			     rez6 dw 2
+     11	0015  0006			     rez7 dw 6
+     12	0017  0021			     rez8 dw 33
+     13	0019  0141			     rez9 dw 321
+     14	001B  0000			     rez10 dw 0
+     15	001D  0000			     rez11 dw 0
+     16	001F  0031			     rez12 dw 031h
+     17	0021  0000			     rez13 dw 0
+     18	0023  0031			     rez14 dw 031h
+     19	      =0025			     rezSize equ $-rez
+     20
+     21	0025  4293			     v1	dw 04293h
+     22	0027  54EC			     v2	dw 054ECh
+     23	0029  9DD4			     v3	dw 09DD4h
+     24	002B  456F			     v4	dw 0456Fh
+     25	002D  456F			     v5	dw 0456Fh
+     26
+     27	002F  00000025sr	  +	     tab dd v1,	v2, v3,	v4, v5
+     28	      00000027sr	  +
+     29	      00000029sr	  +
+     30	      0000002Bsr	  +
+     31	      0000002Dsr
+     32	0043  00000002sr		     adresa dd rez1
+     33
+     34	0047  41 42 43 44 45 46	47+	     text db 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+     35	      48 49 4A 4B 4C 4D	4E+
+     36	      4F 50 51 52 53 54	55+
+     37	      56 57 58 59 5A
+     38	0061  33 9E F3 00 D3		     tabel db 033h, 09Eh, 0F3h,0, 0D3h
+     39	0066  33 9E F3 E5 D3		     tabel2 db 033h, 09Eh, 0F3h, 0E5h, 0D3h
+     40	006B  4DDD D0FA	9BF3 956A +	     table5 dw	04DDDh,	0D0FAh,	09BF3h,	0956Ah,	0E525h,04DDDh
+     41	      E525 4DDD
+     42	0077  41 42 43 06 09 0B	2A+	     sir db 'ABC',6,9,11,42,9,0FFh,-3,0,'ABCD'
+     43	      09 FF FD 00 41 42	43+
+     44	      44
+     45	      =000F			     lengthSir equ $-sir
+     46	*086				     alfa struc
+     47	*000  01*(??)				     a1	db ?
+     48	*001  01*(0D)				     a2	db 15Q
+     49	*002  01*(008F)				     a3	dw 0008Fh
+     50	*004				     alfa ends
+     51	0086  04*(8E 0D	8646)		     tabx alfa 4 dup (<08Eh, , 08646h>)
+     52	0096  0A*(??)			     dest db 10	dup(?)
+     53					     ;skip
+     54	00A0  50 32 39 2E 74 78	74+	     filename db 'P29.txt',0
+     55	      00
+     56	00A8  ????			     handler dw	?
+     57	00AA  20			     space db '	'
+Turbo Assembler	 Version 3.0	    01/14/26 14:58:46	    Page 2
+29.asm
+
+
+
+     58					     ;end skip
+     59	00AB			     .code
+     60	0000			     salvareInFisier proc
+     61					     ;CREATE FILE.
+     62	0000  B4 3C				       mov  ah,	3ch
+     63	0002  B9 0000				       mov  cx,	0
+     64	0005  BA 00A0r				       mov  dx,	offset filename
+     65	0008  CD 21				       int  21h
+     66
+     67						     ;PRESERVE FILE HANDLER RETURNED.
+     68	000A  A3 00A8r				       mov  handler, ax
+     69
+     70						     ;WRITE STRING.
+     71	000D  B4 40				       mov  ah,	40h
+     72	000F  8B 1E 00A8r			       mov  bx,	handler
+     73
+     74						       ;REZ
+     75	0013  B9 0025				       mov  cx,	rezSize
+     76	0016  BA 0000r				       mov  dx,	offset rez
+     77	0019  CD 21				       int  21h
+     78
+     79						       ;CLOSE FILE (OR DATA WILL BE LOST).
+     80	001B  B4 3E				       mov  ah,	3eh
+     81	001D  8B 1E 00A8r			       mov  bx,	handler
+     82	0021  CD 21				       int  21h
+     83	0023  C3			 ret
+     84	0024			     salvareInFisier endp
+     85
+     86	0024			     start:
+     87	0024  B8 0000s				     mov ax, @data
+     88	0027  8E D8				     mov ds, ax
+     89	0029  8E C0				     mov es, ax
+     90
+     91						     ;REZ
+     92	002B  BB 000C				     mov bx, 12	; bx<-12
+     93	002E  C4 BF 002Fr			     les di, tab[bx] ; di<- adresa de offset tab +12 adresa lui	v4
+     94	0032  8B 4D F9				     mov cx, [di - 7] ;
+     95	0035  BE FFFD				     mov si, -3
+     96	0038  BB 0004				     mov bx, 4
+     97	003B  8B 80 006Br			     mov ax, word ptr table5[bx+si]
+     98	003F  0B C1				     or	ax, cx
+     99	0041  A3 0000r				     mov rez, ax
+    100						     ;endRez
+    101
+    102						     ;rez1
+    103	0044  FC				     CLD
+    104	0045  C5 3E 0043r		     lds di, adresa
+    105	0049  83 C7 04				     add di, 4
+    106	004C  BE 0047r				     lea si, text
+    107	004F  A0 004Dr				     mov al, text[6]
+    108	0052  B9 0005				     mov cx, 5
+    109	0055  F3> AA				     rep stosb
+    110						     ;endRez1
+    111
+    112						     ;Rez2
+    113	0057  B7 F7				     mov bh, -9
+    114	0059  B4 FC				     mov ah, -4
+Turbo Assembler	 Version 3.0	    01/14/26 14:58:46	    Page 3
+29.asm
+
+
+
+    115	005B  B1 0F				     mov cl, 15
+    116	005D  3A FC				     cmp bh, ah
+    117	005F  7F 07				     jg	etx1
+    118	0061  8A EC					     mov ch, ah
+    119	0063  F6 DD					     neg ch
+    120	0065  EB 03 90					     jmp sf
+    121	0068  8A EF				     etx1: mov ch, bh
+    122	006A  3A E9				     sf: cmp ch, cl
+    123	006C  77 0C				     ja	etx2
+    124	006E  80 CD 01					     or	ch, 1
+    125	0071  88 2E 000Cr				     mov rez2, ch
+    126	0075  EB 07 90					     jmp sf2
+    127	0078  02 C9				     add cl, cl
+    128	007A  88 0E 000Cr			     etx2: mov rez2, cl
+    129	007E  90				     sf2: nop
+    130						     ;endRez2
+    131
+    132						     ;Rez3
+    133	007F  B8 590E				     mov ax, 0590Eh
+    134	0082  BA 0000				     mov dx, 0
+    135	0085  BB 0010				     mov bx, 10h
+    136	0088  F6 E3				     mul bl
+    137	008A  8B C8				     mov cx, ax
+    138	008C  B8 590E				     mov ax, 0590Eh
+    139	008F  BA 0000				     mov dx, 0
+    140	0092  BB 0010				     mov bx, 10h
+    141	0095  F6 EB				     imul bl
+    142	0097  03 C1				     add ax, cx
+    143	0099  A3 000Dr				     mov rez3, ax
+    144						     ;endRez3
+    145
+    146						     ;Rez4
+    147	      =006B				     masca equ	 01101011b
+    148	009C  B0 B5				     mov al,	 10110101b
+    149	009E  98				     CBW
+    150	009F  34 6B				     xor al, masca
+    151	00A1  80 EC FF				     sub ah, -1
+    152	00A4  22 E0				     and ah, al
+    153	00A6  A3 000Fr				     mov rez4, ax
+    154						     ;endRez4
+    155
+    156						     ;startRez5
+    157	00A9  B9 7B7A				     mov cx, 07B7Ah ;
+    158	00AC  BA 6BD3				     mov dx, 06BD3h;
+    159	00AF  51				     push cx
+    160	00B0  52				     push dx
+    161	00B1  8B EC				     mov bp, sp
+    162	00B3  51				     push cx
+    163	00B4  B8 5FA6				     mov ax, 05FA6h
+    164	00B7  88 46 FF				     mov byte ptr [bp-1], al
+    165	00BA  88 66 01				     mov byte ptr [bp+1], ah
+    166	00BD  58				     pop ax
+    167	00BE  A3 0011r				     mov rez5, ax
+    168	00C1  58				     pop ax
+    169	00C2  58				     pop ax
+    170						     ;endRez5
+    171
+Turbo Assembler	 Version 3.0	    01/14/26 14:58:46	    Page 4
+29.asm
+
+
+
+    172						     ;startRez6
+    173	00C3  B8 0305				     mov ax, 0305h
+    174	00C6  BB 0308				     mov bx, 0308h
+    175	00C9  03 C3				     add ax, bx
+    176	00CB  37				     aaa
+    177	00CC  A3 0013r				     mov rez6, ax
+    178						     ;endRez6
+    179
+    180						     ;startRez7
+    181	00CF  F8				     CLC ; clear carry
+    182	00D0  B9 0004				     mov cx, 4
+    183	00D3  BE 0047r				     mov si, offset text
+    184	00D6  83 C6 03				     add si, 3
+    185	00D9					     print:
+    186	00D9  83 D6 01						     adc si, 1
+    187	00DC  E2 FB						     loop print
+    188	00DE  8B 04				     mov ax, word ptr ds:[si]
+    189	00E0  A3 0015r				     mov rez7, ax
+    190						     ;endRez7
+    191
+    192						     ;startRez8
+    193	00E3  B8 0066				     mov ax, 066h
+    194	00E6  BB 0086				     mov bx, 086h
+    195	00E9  03 C3				     add ax, bx
+    196	00EB  27				     daa
+    197	00EC  1D 0001				     SBB ax, 1
+    198	00EF  A3 0017r				     mov rez8, ax
+    199						     ;endRez8
+    200
+    201						     ;startRez9	- STC Set carry	flag =>	CF = 1
+    202	00F2  F9				     STC
+    203	00F3  B3 0C				     mov bl, 00001100b
+    204	00F5  D0 D3 D0 D3 D0 D3			     rcl bl, 3
+    205	00FB  B7 FF				     mov bh, -1
+    206	00FD  89 1E 0019r			     mov rez9, bx
+    207						     ;endRez9
+    208
+    209						     ;rez10
+    210	0101  A0 0089r				     mov     al, tabx[2].a2
+    211	0104  8A 26 0087r			     mov     ah, tabx[1].a1
+    212	0108  A3 001Br				     mov rez10,	ax
+    213
+    214						     ;rez11
+    215	010B  BF 0077r				     lea di, sir
+    216	010E  B9 000F				     mov cx, lengthSir
+    217	0111  03 F9				     add di, cx
+    218	0113  FD				     std
+    219	0114  B0 0B				     mov al,11
+    220	0116  F2> AE				     repne scasb
+    221	0118  8B F7				     mov si,di
+    222	011A  AD				     LODSW
+    223	011B  A3 001Dr				     mov rez11,	ax
+    224
+    225						     ;rez12
+    226	011E  FC				     cld
+    227	011F  B9 0006				     mov cx, 6
+    228	0122  BE 0061r				     lea si, tabel
+Turbo Assembler	 Version 3.0	    01/14/26 14:58:46	    Page 5
+29.asm
+
+
+
+    229	0125  BF 0066r				     lea di, tabel2
+    230	0128  F3> A6				     repe CMPSB
+    231	012A  F7 D9				     neg cx
+    232	012C  89 0E 001Fr			     mov rez12,	cx
+    233
+    234						     ;rez13
+    235	0130  B9 0002				     mov cx, 2 ;cx<-2
+    236	0133  B4 08				     mov ah, 10Q  ; ah <- 8
+    237	0135  B0 0D				     mov al, 00001101b ;al <- 0dh
+    238	0137  D1 C0				     rol ax, 1 ; rotate	left
+    239	0139  D3 D0				     rcl ax, cl	;<-rotate with carry left
+    240	013B  A3 0021r				     mov rez13,	ax ;rez13<-4068h
+    241
+    242						     ;rez14
+    243					     ;tabel db 033h, 09Eh, 0F3h,0, 0D3h
+    244	013E  FC				     CLD ; df=0
+    245	013F  BE 0061r			     LEA SI, tabel ; mutam in si adresa	de inceput a tabelului
+    246	0142  BF 0096r				     LEA DI, dest ; pregatim destinatia	de scriere
+    247	0145  B9 0006				     MOV cx, 6
+    248	0148					     BUCLA:
+    249	0148  AC					     LODSB ; incarcam urmatorul	caracter din sir in AL
+    250	0149  AA					     STOSB ; stocam caracterul in destinatie
+    251	014A  49					     DEC CX
+    252	014B  74 04					     JZ	GATA
+    253	014D  84 C0					     TEST AL, AL
+    254	014F  75 F7					     JNZ BUCLA
+    255	0151					     GATA:
+    256	0151  A1 0097r				     mov ax, word ptr dest[1]
+    257	0154  87 06 0023r			     XCHG AX, rez14 ;rez14<-F39Eh
+    258					     ;endRez14
+    259
+    260						     ;ignore the rest
+    261	0158  E8 FEA5				     call salvareInFisier
+    262	015B  B4 4C				     mov ah, 4ch
+    263	015D  CD 21				     int 21h
+    264				     end start
+Turbo Assembler	 Version 3.0	    01/14/26 14:58:46	    Page 6
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "29	  "
+??TIME				  Text	 "14:58:46"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 29
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+ADRESA				  Dword	 DGROUP:0043
+BUCLA				  Near	 _TEXT:0148
+DEST				  Byte	 DGROUP:0096
+ETX1				  Near	 _TEXT:0068
+ETX2				  Near	 _TEXT:007A
+FILENAME			  Byte	 DGROUP:00A0
+GATA				  Near	 _TEXT:0151
+HANDLER				  Word	 DGROUP:00A8
+LENGTHSIR			  Number 000F
+MASCA				  Number 006B
+PRINT				  Near	 _TEXT:00D9
+REZ				  Word	 DGROUP:0000
+REZ1				  Byte	 DGROUP:0002
+REZ10				  Word	 DGROUP:001B
+REZ11				  Word	 DGROUP:001D
+REZ12				  Word	 DGROUP:001F
+REZ13				  Word	 DGROUP:0021
+REZ14				  Word	 DGROUP:0023
+REZ2				  Byte	 DGROUP:000C
+REZ3				  Word	 DGROUP:000D
+REZ4				  Word	 DGROUP:000F
+REZ5				  Word	 DGROUP:0011
+REZ6				  Word	 DGROUP:0013
+REZ7				  Word	 DGROUP:0015
+REZ8				  Word	 DGROUP:0017
+REZ9				  Word	 DGROUP:0019
+REZSIZE				  Number 0025
+SALVAREINFISIER			  Near	 _TEXT:0000
+SF				  Near	 _TEXT:006A
+SF2				  Near	 _TEXT:007E
+SIR				  Byte	 DGROUP:0077
+SPACE				  Byte	 DGROUP:00AA
+START				  Near	 _TEXT:0024
+TAB				  Dword	 DGROUP:002F
+TABEL				  Byte	 DGROUP:0061
+TABEL2				  Byte	 DGROUP:0066
+TABLE5				  Word	 DGROUP:006B
+TABX				  Struct DGROUP:0086 ALFA
+Turbo Assembler	 Version 3.0	    01/14/26 14:58:46	    Page 7
+Symbol Table
+
+
+
+TEXT				  Byte	 DGROUP:0047
+V1				  Word	 DGROUP:0025
+V2				  Word	 DGROUP:0027
+V3				  Word	 DGROUP:0029
+V4				  Word	 DGROUP:002B
+V5				  Word	 DGROUP:002D
+
+Structure Name			  Type	Offset
+
+ALFA
+ A1				  Byte	 0000
+ A2				  Byte	 0001
+ A3				  Word	 0002
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0064 Para	  Stack	  STACK
+  _DATA				  16  00AB Word	  Public  DATA
+_TEXT				  16  015F Word	  Public  CODE
+

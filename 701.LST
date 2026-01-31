@@ -1,0 +1,176 @@
+Turbo Assembler	 Version 3.0	    12/10/25 18:44:34	    Page 1
+701.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack
+      3
+      4	*000			     sablon struc
+      5	*000  01*(????)			  _bp dw ?
+      6	*002  01*(????)			  _cs_ip dw ?
+      7	*004  01*(????)			 _n dw ?
+      8	*006			     sablon ends
+      9	0000			     .data
+     10	0000  0007			  n dw 7
+     11	0002  ????????			  rez dd ?
+     12	0006			     .code
+     13	0000			      fact proc	near
+     14	0000  55			  push bp		      ;salvare bp
+     15	0001  8B EC			  mov bp, sp		      ;initializare cu varful stivei
+     16	0003  9C			  pushf				  ;salvare indicatori
+     17	0004  53			  push bx
+     18	0005  8B 5E 04			  mov bx, word ptr [bp]._n		 ;preluarea param.
+     19	0008  83 FB 00			  cmp bx, 0			 ;conditia de oprire
+     20	000B  75 09		     jne rec
+     21	000D  B8 0001			  mov ax, 1			  ;0!=1
+     22	0010  BA 0000			  mov dx, 0
+     23	0013  EB 0C 90			  jmp stop
+     24	0016  4B		     rec: dec bx		    ;termenul urmator
+     25	0017  53			  push bx		     ;transferul param.
+     26	0018  E8 FFE5			  call near ptr	fact		 ;apel recursiv, cu
+     27								     ;rezultat in DX:AX
+     28	001B  83 C4 02			  add sp, 2
+     29	001E  F7 66 04			  mul word ptr [bp]._n
+     30	0021  5B		      stop: pop	bx		;refacerea reg.	bx
+     31	0022  9D			  popf			    ;refacere indicatori
+     32	0023  5D			  pop bp
+     33	0024  C3			  retn
+     34	0025			      fact endp
+     35	0025			      afis proc	near
+     36	0025  50			 push ax		    ;salvarea registrelor
+     37	0026  53			 push bx
+     38	0027  51			 push cx
+     39	0028  52			  push dx
+     40	0029  8B 16 0004r		 mov dx, word ptr rez+2		      ;preluare	din rez
+     41	002D  A1 0002r			 mov ax, word ptr rez
+     42	0030  B9 0000			 mov cx, 0			     ;initializarea contorului
+     43	0033  BB 000A			 mov bx, 10
+     44	0036  F7 F3		      next: div	bx			  ;se obtine pe	rand in	dx fiecare
+     45									  ;cifra zecimala
+     46	0038  52			  push dx
+     47									 ;salvarea in stiva e necesara pt.
+     48									 ;afisarea in ordinea corecta
+     49	0039  BA 0000			  mov dx, 0
+     50	003C  41			  inc cx
+     51	003D  3D 0000			  cmp ax, 0
+     52	0040  75 F4			  jne next
+     53	0042  5A		     print: pop	dx			;preluare din stiva
+     54	0043  80 C2 30			  add dl, 30h			     ;conversie	la codul ASCII
+     55	0046  B4 02			  mov ah, 02h
+     56	0048  CD 21			  int 21h			     ;afisare
+     57	004A  E2 F6			  loop print
+Turbo Assembler	 Version 3.0	    12/10/25 18:44:34	    Page 2
+701.asm
+
+
+
+     58	004C  5A			  pop dx			     ;refacerea	registrelor
+     59	004D  59			  pop cx
+     60	004E  5B			  pop bx
+     61	004F  58			  pop ax
+     62	0050  C3			  retn
+     63	0051			      afis endp
+     64
+     65				     ;fisrec endp
+     66
+     67	0051			     afisrec proc near
+     68
+     69					 ;mov ax, word ptr rez
+     70					 ;xor dx, dx
+     71	0051  BB 000A			 mov bx, 10
+     72	0054  B9 0000			 mov cx, 0
+     73	0057  BA 0000			 mov dx, 0
+     74	005A			     recaf:
+     75	005A  F7 F3			 div bx
+     76	005C  3D 0000			 cmp ax,0
+     77	005F  41			 inc cx
+     78	0060  74 05			 je afis_digit
+     79	0062  52			 push dx
+     80	0063  E8 FFF4			 call recaf
+     81	0066  5A			    pop	dx
+     82
+     83
+     84	0067			     afis_digit:
+     85	0067  80 C2 30			 add dl, 30h
+     86	006A  B4 02			 mov ah, 02h
+     87	006C  CD 21			 int 21h
+     88	006E  49			  dec cx
+     89	006F  83 F9 00			  cmp cx , 0
+     90	0072  74 01			  je et1
+     91	0074  C3			 ret
+     92
+     93				     ; final afisrec
+     94	0075				 et1 :
+     95	0075  5A			 pop dx
+     96	0076  5B			 pop bx
+     97	0077  58			 pop ax
+     98	0078  C3			 ret
+     99	0079			     afisrec endp
+    100
+    101
+    102	0079			      start:
+    103	0079  B8 0000s			  mov ax, @data			     ;initializare reg.	segment
+    104	007C  8E D8			  mov ds, ax
+    105	007E  A1 0000r			  mov ax, n
+    106	0081  50			  push ax			     ;transferul param.	prin stiva
+    107	0082  E8 FF7B			  call near ptr	fact		     ;DX:AX<--rezultatul
+    108	0085  83 C4 02			  add sp, 2
+    109	0088  89 16 0004r		  mov word ptr rez+2, dx	     ;rezultatul se depune
+    110	008C  A3 0002r			  mov word ptr rez, ax		     ;in rez
+    111	008F  E8 FF93			  call near ptr	afis		   ;afisarea rezultatului
+    112	0092  B4 4C			  mov ah, 4ch			     ;revenire DOS
+    113	0094  CD 21			  int 21h
+    114				      end start
+Turbo Assembler	 Version 3.0	    12/10/25 18:44:34	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "12/10/25"
+??FILENAME			  Text	 "701	  "
+??TIME				  Text	 "18:44:34"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 701
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+AFIS				  Near	 _TEXT:0025
+AFISREC				  Near	 _TEXT:0051
+AFIS_DIGIT			  Near	 _TEXT:0067
+ET1				  Near	 _TEXT:0075
+FACT				  Near	 _TEXT:0000
+N				  Word	 DGROUP:0000
+NEXT				  Near	 _TEXT:0036
+PRINT				  Near	 _TEXT:0042
+REC				  Near	 _TEXT:0016
+RECAF				  Near	 _TEXT:005A
+REZ				  Dword	 DGROUP:0002
+START				  Near	 _TEXT:0079
+STOP				  Near	 _TEXT:0021
+
+Structure Name			  Type	Offset
+
+SABLON
+ _BP				  Word	 0000
+ _CS_IP				  Word	 0002
+ _N				  Word	 0004
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0400 Para	  Stack	  STACK
+  _DATA				  16  0006 Word	  Public  DATA
+_TEXT				  16  0096 Word	  Public  CODE
+

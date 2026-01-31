@@ -1,0 +1,89 @@
+Turbo Assembler	 Version 3.0	    11/12/25 13:59:25	    Page 1
+Tema.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 512
+      3	0000			     .data
+      4
+      5	0000  0018		     Nr	dw  18h
+      6	0002  ????		     Result dw ?
+      7	0004  0D 0A 56 61 6C 6F	61+  msg db 13,10, 'Valoarea este : $'
+      8	      72 65 61 20 65 73	74+
+      9	      65 20 3A 20 24
+     10
+     11	0017			     .code
+     12	0000  B8 0000s		     mov ax, @data
+     13	0003  8E D8		     mov ds,ax
+     14
+     15	0005  A1 0000r		     mov ax,Nr
+     16	0008  A3 0002r		     mov Result, ax
+     17				     ;Afisarea Mesajului
+     18	000B  B4 09		     mov ah, 09h
+     19	000D  BA 0004r		     lea dx, msg
+     20	0010  CD 21		     int 21h
+     21
+     22				     ;Pregatire	conversie
+     23	0012  A1 0002r		     mov ax,Result
+     24	0015  BB 000A		     mov bx,10
+     25	0018  B9 0000		     mov cx,0
+     26
+     27	001B			     convertloop:
+     28	001B  33 D2		     xor dx,dx
+     29	001D  F7 F3		     div bx
+     30	001F  52		     push dx
+     31	0020  41		     inc cx
+     32	0021  3D 0000		     cmp ax, 0
+     33	0024  75 F5		     jne convertloop ;continuam	oaab cand catul	este 0
+     34
+     35				     ;Afisarea cfrelor in ordine inversa
+     36
+     37	0026			     printloop:
+     38	0026  5A		     pop dx
+     39	0027  80 C2 30		     add dl, '0'
+     40	002A  B4 02		     mov ah , 02h
+     41	002C  CD 21		     int 21h
+     42	002E  E2 F6		     loop printloop
+     43
+     44				     ;terminare	program
+     45	0030  B4 4C		     mov ah, 4Ch
+     46	0032  CD 21		     int 21h
+     47				     end
+Turbo Assembler	 Version 3.0	    11/12/25 13:59:25	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11/12/25"
+??FILENAME			  Text	 "Tema	  "
+??TIME				  Text	 "13:59:25"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 TEMA
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+CONVERTLOOP			  Near	 _TEXT:001B
+MSG				  Byte	 DGROUP:0004
+NR				  Word	 DGROUP:0000
+PRINTLOOP			  Near	 _TEXT:0026
+RESULT				  Word	 DGROUP:0002
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0200 Para	  Stack	  STACK
+  _DATA				  16  0017 Word	  Public  DATA
+_TEXT				  16  0034 Word	  Public  CODE
+

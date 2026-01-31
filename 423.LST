@@ -1,0 +1,119 @@
+Turbo Assembler	 Version 3.0	    01/14/26 09:12:38	    Page 1
+423.asm
+
+
+
+      1					 ;factorialul unui numar
+      2	    0000			 .model	small
+      3	    0000			 .stack	100h
+      4					 .386
+      5	    0000			 .data
+      6	    0000  000A			     numar dw 10
+      7	    0002  ????????		     res dd ? ;3.628.800
+      8	    0006			 .code
+      9
+     10	    0000			 fact proc near
+     11	    0000  8B 0E	0000r		 mov cx, [numar]
+     12	    0004			 et1 :
+     13	    0004  51			     push cx
+     14	    0005  E2 FD			 loop et1
+     15
+     16	    0007  8B 0E	0000r		 mov cx, [numar]
+     17	    000B  66| B8 00000001	     mov eax, 1
+     18
+     19	    0011			 et2:
+     20	    0011  66| 33 DB		     xor ebx, ebx
+     21	    0014  5B			     pop bx
+     22	    0015  66| F7 E3		     mul ebx
+     23	    0018  E2 F7			     loop et2
+     24	    001A  66| A3 0002r		     mov  dword	ptr [res], eax
+     25	    001E  C3			     ret
+     26	    001F			 fact endp
+     27
+     28	    001F			 afis proc near
+     29	    001F  BB 000A		     MOV BX, 10
+     30	    0022  B9 0000		     MOV CX, 0
+     31
+     32	    0025			     et3:
+     33	    0025  A1 0004r		     mov ax, word ptr [res + 2]
+     34	    0028  33 D2			     xor dx,dx
+     35	    002A  BA 0000		     MOV DX, 0
+     36
+     37	    002D  F7 F3			     div bx
+     38	    002F  A3 0004r		     mov word ptr [res +2 ], ax
+     39
+     40
+     41	    0032  A1 0002r		     mov ax, word ptr [res]
+     42	    0035  F7 F3			     div bx
+     43	    0037  52			     push dx
+     44	    0038  41			     inc cx
+     45
+     46	    0039  A3 0002r		     mov word ptr [res], ax
+     47	    003C  0B 06	0004r		     or	ax, word ptr [res + 2]
+     48
+     49	    0040  75 E3			     jnz et3
+     50
+     51	    0042			     af:
+     52	    0042  33 D2			     xor dx,dx
+     53	    0044  B4 02			     mov ah , 02h
+     54	    0046  5A			     pop dx
+     55	    0047  80 C2	30		     add dl, '0'
+     56	    004A  CD 21			     int 21h
+     57	    004C  E2 F4			     loop af
+Turbo Assembler	 Version 3.0	    01/14/26 09:12:38	    Page 2
+423.asm
+
+
+
+     58	    004E  C3			     ret
+     59	    004F			 afis endp
+     60	    004F			 START:
+     61	    004F  B8 0000s		     mov ax, @data
+     62	    0052  8E D8			     mov ds,ax
+     63
+     64	    0054  E8 FFA9		     call fact
+     65	    0057  E8 FFC5		     call afis
+     66	    005A  B4 4C			     mov ah,4ch
+     67	    005C  CD 21			     int 21h
+     68					     END START
+Turbo Assembler	 Version 3.0	    01/14/26 09:12:38	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "423	  "
+??TIME				  Text	 "09:12:38"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0D0FH
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 423
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+AF				  Near	 _TEXT:0042
+AFIS				  Near	 _TEXT:001F
+ET1				  Near	 _TEXT:0004
+ET2				  Near	 _TEXT:0011
+ET3				  Near	 _TEXT:0025
+FACT				  Near	 _TEXT:0000
+NUMAR				  Word	 DGROUP:0000
+RES				  Dword	 DGROUP:0002
+START				  Near	 _TEXT:004F
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  0006 Word	  Public  DATA
+_TEXT				  16  005E Word	  Public  CODE
+

@@ -1,0 +1,116 @@
+Turbo Assembler	 Version 3.0	    12/03/25 17:35:31	    Page 1
+632.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 100
+      3	0000			     .data
+      4	0000  01234567		     Nr1 dd 1234567h
+      5	0004  07654321		     Nr2 dd 7654321h
+      6	0008  ????????		     Rez dd ?
+      7	000C			     .code
+      8
+      9	0000			     SUM proc near
+     10	0000  A1 0000r		      MOV AX, WORD PTR Nr1
+     11	0003  03 06 0004r		 ADD AX, WORD PTR Nr2
+     12	0007  A3 0008r			 MOV WORD PTR Rez, AX
+     13	000A  A1 0002r			 MOV AX, WORD PTR Nr1+2
+     14	000D  13 06 0006r		 ADC AX, WORD PTR Nr2+2
+     15	0011  A3 000Ar			 MOV WORD PTR Rez+2, AX
+     16	0014  C3			 RET
+     17	0015			     SUM ENDP
+     18
+     19	0015			     PRINT PROC	NEAR
+     20	0015  A1 000Ar		     MOV AX, WORD PTR Rez+2
+     21	0018  BB 000A		     MOV BX, 10
+     22	001B  BE 0000		     MOV SI, 0
+     23	001E			     CONV_LOOP:
+     24	001E  33 D2		     XOR DX, DX
+     25	0020  F7 F3		     DIV BX
+     26	0022  80 C2 30		     ADD DL,'0'
+     27	0025  52		     PUSH DX
+     28	0026  46		     INC SI
+     29	0027  3D 0000		     CMP AX, 0
+     30	002A  75 F2		     JNE CONV_LOOP
+     31
+     32	002C  A1 0008r		     MOV AX, WORD PTR Rez
+     33	002F  BB 000A		     MOV BX, 10
+     34	0032  BE 0000		     MOV SI, 0
+     35	0035			     CONV_LOOP1:
+     36	0035  33 D2		     XOR DX, DX
+     37	0037  F7 F3		     DIV BX
+     38	0039  80 C2 30		     ADD DL,'0'
+     39	003C  52		     PUSH DX
+     40	003D  46		     INC SI
+     41	003E  3D 0000		     CMP AX, 0
+     42	0041  75 F2		     JNE CONV_LOOP1
+     43
+     44	0043			     PRINT_LOOP:
+     45
+     46	0043  5A		     POP DX
+     47	0044  B4 02		     MOV AH,02H
+     48	0046  CD 21		     INT 21H
+     49	0048  4E		     DEC SI
+     50
+     51	0049  75 F8		     JNZ PRINT_LOOP
+     52	004B  C3		     RET
+     53	004C			     PRINT ENDP
+     54
+     55	004C			     start:
+     56	004C  B8 0000s		     MOV AX, @DATA
+     57	004F  8E D8		     MOV DS, AX
+Turbo Assembler	 Version 3.0	    12/03/25 17:35:31	    Page 2
+632.asm
+
+
+
+     58
+     59	0051  E8 FFAC		      CALL SUM
+     60
+     61				     ;CALL PRINT
+     62	0054  B4 09		     MOV AH, 09H
+     63	0056  CD 21		     INT 21H
+     64
+     65				     end start
+Turbo Assembler	 Version 3.0	    12/03/25 17:35:31	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "12/03/25"
+??FILENAME			  Text	 "632	  "
+??TIME				  Text	 "17:35:31"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 632
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+CONV_LOOP			  Near	 _TEXT:001E
+CONV_LOOP1			  Near	 _TEXT:0035
+NR1				  Dword	 DGROUP:0000
+NR2				  Dword	 DGROUP:0004
+PRINT				  Near	 _TEXT:0015
+PRINT_LOOP			  Near	 _TEXT:0043
+REZ				  Dword	 DGROUP:0008
+START				  Near	 _TEXT:004C
+SUM				  Near	 _TEXT:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0064 Para	  Stack	  STACK
+  _DATA				  16  000C Word	  Public  DATA
+_TEXT				  16  0058 Word	  Public  CODE
+

@@ -1,0 +1,143 @@
+Turbo Assembler	 Version 3.0	    11/05/25 18:57:30	    Page 1
+ap1.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 512
+      3	0000			     .data
+      4	0000  0000r		      tab_proc dw proc_1
+      5	0002  0003r			       dw proc_2
+      6	0004  0006r			       dw proc_3
+      7	0006  00000009sr	      tab_procf	dd procf_1
+      8	000A  0000000Csr			dd procf_2
+      9	000E  0000000Fsr			dd procf_3
+     10	0012  0054r		      intra dw etich1
+     11	0014  005Dr		      dw etich2
+     12	0016  005Br		      dw etich3
+     13	0018  00000063sr	      inter dd etif1
+     14	001C  0000001Esr	      dd etif2
+     15	0020			     .code
+     16	0000			     proc_1 proc
+     17	0000  52		      push dx
+     18	0001  5A		      pop dx
+     19	0002  C3		      ret
+     20	0003			     proc_1 endp
+     21	0003			     proc_2 proc
+     22	0003  52		      push dx
+     23	0004  5A		      pop dx
+     24	0005  C3		      ret
+     25	0006			     proc_2 endp
+     26	0006			     proc_3 proc
+     27	0006  52		      push dx
+     28	0007  5A		      pop dx
+     29	0008  C3		      ret
+     30	0009			     proc_3 endp
+     31	0009			     procf_1 proc far
+     32	0009  52		      push dx
+     33
+     34	000A  5A		       pop dx
+     35	000B  CB		      ret
+     36	000C			     procf_1 endp
+     37	000C			     procf_2 proc far
+     38	000C  52		      push dx
+     39	000D  5A		      pop dx
+     40	000E  CB		      ret
+     41	000F			     procf_2 endp
+     42	000F			     procf_3 proc far
+     43	000F  52		      push dx
+     44	0010  5A		      pop dx
+     45	0011  CB		      ret
+     46	0012			     procf_3 endp
+     47	0012  B8 0000s		     start: mov	ax, @data
+     48	0015  8E D8		      mov ds, ax
+     49	0017  BE 0000		      mov si, 0
+     50	001A  FF AC 0018r	      jmp inter[si]
+     51	001E			     etif2 label far
+     52	001E  FF 26 0012r	      jmp intra
+     53	0022  BB 0000r		     proced: lea bx, proc_1
+     54	0025  FF D3		      call bx
+     55	0027  FF 16 0000r	      call tab_proc
+     56	002B  BE 0002		      mov si, 2
+     57	002E  FF 94 0000r	      call tab_proc[si]
+Turbo Assembler	 Version 3.0	    11/05/25 18:57:30	    Page 2
+ap1.asm
+
+
+
+     58	0032  BB 0000r		      lea bx, tab_proc
+     59	0035  FF 17		      call word	ptr [bx]
+     60	0037  BE 0004		      mov si, 4
+     61	003A  FF 10		      call word	ptr [bx][si]
+     62	003C  FF 1E 0006r	      call tab_procf
+     63	0040  BE 0004		      mov si, 4
+     64	0043  FF 9C 0006r	      call tab_procf[si]
+     65	0047  BB 0006r		      lea bx, tab_procf
+     66	004A  FF 1F		      call dword ptr [bx]
+     67	004C  BE 0004		      mov si, 4
+     68	004F  FF 18		      call dword ptr [bx][si]
+     69	0051  EB 18 90		      jmp sfarsit
+     70	0054  BE 0002		     etich1: mov si, 2
+     71	0057  FF A4 0012r	      jmp intra[si]
+     72	005B			     etich3 label near
+     73	005B  EB C5		      jmp proced
+     74	005D			     etich2 label near
+     75	005D  BB 0012r		      lea bx, intra
+     76	0060  FF 67 04		      jmp word ptr [bx+4]
+     77	0063			     etif1 label far
+     78	0063  BB 0018r		      lea bx, inter
+     79	0066  BE 0004		      mov si, 4
+     80	0069  FF 28		      jmp dword	ptr [bx][si]
+     81	006B  B4 4C		     sfarsit: mov ah, 4ch
+     82	006D  CD 21		      int 21h
+     83				     end start
+Turbo Assembler	 Version 3.0	    11/05/25 18:57:30	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11/05/25"
+??FILENAME			  Text	 "ap1	  "
+??TIME				  Text	 "18:57:30"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 AP1
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+ETICH1				  Near	 _TEXT:0054
+ETICH2				  Near	 _TEXT:005D
+ETICH3				  Near	 _TEXT:005B
+ETIF1				  Far	 _TEXT:0063
+ETIF2				  Far	 _TEXT:001E
+INTER				  Dword	 DGROUP:0018
+INTRA				  Word	 DGROUP:0012
+PROCED				  Near	 _TEXT:0022
+PROCF_1				  Far	 _TEXT:0009
+PROCF_2				  Far	 _TEXT:000C
+PROCF_3				  Far	 _TEXT:000F
+PROC_1				  Near	 _TEXT:0000
+PROC_2				  Near	 _TEXT:0003
+PROC_3				  Near	 _TEXT:0006
+SFARSIT				  Near	 _TEXT:006B
+START				  Near	 _TEXT:0012
+TAB_PROC			  Word	 DGROUP:0000
+TAB_PROCF			  Dword	 DGROUP:0006
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0200 Para	  Stack	  STACK
+  _DATA				  16  0020 Word	  Public  DATA
+_TEXT				  16  006F Word	  Public  CODE
+

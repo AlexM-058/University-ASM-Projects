@@ -1,0 +1,96 @@
+Turbo Assembler	 Version 3.0	    01/14/26 11:09:30	    Page 1
+163.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 100h
+      3	0000			     .data
+      4	0000  145A789F			 nr dd 145A789Fh
+      5	0004  6E 75 6D 61 72 75	6C+	 sir db	"numarul de biti 1 este: $"
+      6	      20 64 65 20 62 69	74+
+      7	      69 20 31 20 65 73	74+
+      8	      65 3A 20 24
+      9	001D			     .code
+     10	0000			     start :
+     11	0000  B8 0000s		     mov ax,@Data
+     12	0003  8E D8		     mov ds,ax
+     13
+     14	0005  A1 0000r		     mov ax,word ptr [nr]
+     15
+     16	0008  B9 0000		     mov cx, 0
+     17	000B			     et1:
+     18	000B  D1 E0			 shl ax, 1
+     19	000D  83 D1 00			 adc cx, 0
+     20	0010  3D 0000			 cmp ax, 0
+     21	0013  75 F6			 jne et1
+     22	0015  A1 0002r		     mov ax, word ptr [nr +2]
+     23	0018			     et2:
+     24	0018  D1 E0		     shl ax, 1
+     25	001A  83 D1 00		     adc cx, 0
+     26	001D  3D 0000		     cmp ax, 0
+     27	0020  75 F6		     jne et2
+     28
+     29	0022  BA 0004r		     mov dx,offset sir
+     30	0025  B4 09		     mov ah,09h
+     31	0027  CD 21		     int 21h
+     32
+     33	0029  8B C1		     mov ax, cx
+     34	002B  BB 000A		     mov bx, 10
+     35	002E  B9 0000		     mov cx,0
+     36	0031			     et3:
+     37	0031  33 D2			 xor dx,dx
+     38	0033  F7 F3			 div bx
+     39	0035  52			 push dx
+     40	0036  41			 inc cx
+     41	0037  0B C0			 or ax,	ax
+     42	0039  75 F6			 jnz et3
+     43	003B			     et4:
+     44	003B  5A			 pop dx
+     45	003C  80 C2 30			 add dl,'0'
+     46	003F  B4 02			 mov ah,02h
+     47	0041  CD 21			 int 21h
+     48	0043  E2 F6			 loop et4
+     49
+     50	0045  B4 4C			 mov ah,4ch
+     51	0047  CD 21			 int 21h
+     52				     end start
+Turbo Assembler	 Version 3.0	    01/14/26 11:09:30	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "163	  "
+??TIME				  Text	 "11:09:30"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 163
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+ET1				  Near	 _TEXT:000B
+ET2				  Near	 _TEXT:0018
+ET3				  Near	 _TEXT:0031
+ET4				  Near	 _TEXT:003B
+NR				  Dword	 DGROUP:0000
+SIR				  Byte	 DGROUP:0004
+START				  Near	 _TEXT:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  001D Word	  Public  DATA
+_TEXT				  16  0049 Word	  Public  CODE
+

@@ -1,0 +1,9 @@
+
+ Start  Stop   Length Name               Class
+
+ 00000H 0005DH 0005EH _TEXT              CODE
+ 0005EH 00063H 00006H _DATA              DATA
+ 00070H 0016FH 00100H STACK              STACK
+
+Program entry point at 0000:004F
+

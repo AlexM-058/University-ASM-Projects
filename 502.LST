@@ -1,0 +1,124 @@
+Turbo Assembler	 Version 3.0	    01/14/26 10:33:01	    Page 1
+502.asm
+
+
+
+      1				     ;cautarea unui caracter intr un sir de cractere
+      2	0000			     .model small
+      3	0000			     .stack 100h
+      4	0000			     .data
+      5	0000  73 73 73 73 73 73	73+	 sir db	'ssssssssssssssssdsssss', 0
+      6	      73 73 73 73 73 73	73+
+      7	      73 73 64 73 73 73	73+
+      8	      73 00
+      9	      =0017			 len equ $-sir
+     10	0017  64			 char db 'd'
+     11	0018  43 61 72 61 63 74	65+	 nah db	'Caracterul nu a fost gasit',0
+     12	      72 75 6C 20 6E 75	20+
+     13	      61 20 66 6F 73 74	20+
+     14	      67 61 73 69 74 00
+     15	0033  43 61 72 61 63 74	65+	 sir2 db 'Caracterul a fost gasit la pozitia: $'
+     16	      72 75 6C 20 61 20	66+
+     17	      6F 73 74 20 67 61	73+
+     18	      69 74 20 6C 61 20	70+
+     19	      6F 7A 69 74 69 61	3A+
+     20	      20 24
+     21	0058			     .code
+     22	0000			     afis proc near
+     23
+     24	0000  8B C7		      mov ax, di
+     25	0002  BB 000A		      mov bx, 10
+     26	0005  B9 0000		     mov cx, 0
+     27	0008			      r:
+     28	0008  BA 0000			 mov dx, 0
+     29	000B  F7 F3			 div bx
+     30	000D  52			 push dx
+     31	000E  41			 inc cx
+     32	000F  3D 0000			 cmp ax, 0
+     33	0012  75 F4			 jne r
+     34	0014				 p:
+     35	0014  5A			 pop dx
+     36	0015  80 C2 30			 add dl, '0'
+     37	0018  B4 02			 mov ah, 02h
+     38	001A  CD 21			 int 21h
+     39	001C  E2 F6			 loop p
+     40	001E  C3			 ret
+     41
+     42	001F			      endp afis
+     43	001F			     start:
+     44	001F  B8 0000s		     mov ax,@data
+     45	0022  8E D8		     mov ds,ax
+     46	0024  8E C0		     mov es,ax
+     47
+     48	0026  BF 0000r		     mov di, offset sir
+     49	0029  A0 0017r		     mov al, char
+     50	002C  B9 0017		     mov cx , len
+     51	002F  F2> AE		     REPNE SCASB
+     52	0031  75 12		     jne not_found
+     53
+     54	0033  4F		     dec di
+     55	0034  81 EF 0000r	     sub di, offset sir
+     56
+     57	0038  B4 09		     mov ah, 09h
+Turbo Assembler	 Version 3.0	    01/14/26 10:33:01	    Page 2
+502.asm
+
+
+
+     58	003A  BA 0033r		     mov dx, offset sir2
+     59	003D  CD 21		     int 21h
+     60	003F  E8 FFBE		     call afis
+     61	0042  EB 08 90		     jmp fin
+     62
+     63	0045			     not_found:
+     64	0045  B4 09			 mov ah,09h
+     65	0047  BA 0018r			 mov dx, offset	nah
+     66	004A  CD 21			 int 21h
+     67
+     68	004C			     fin:
+     69	004C  B4 4C			 mov ah,4ch
+     70	004E  CD 21			 int 21h
+     71					 end start
+Turbo Assembler	 Version 3.0	    01/14/26 10:33:01	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "502	  "
+??TIME				  Text	 "10:33:01"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 502
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+AFIS				  Near	 _TEXT:0000
+CHAR				  Byte	 DGROUP:0017
+FIN				  Near	 _TEXT:004C
+LEN				  Number 0017
+NAH				  Byte	 DGROUP:0018
+NOT_FOUND			  Near	 _TEXT:0045
+P				  Near	 _TEXT:0014
+R				  Near	 _TEXT:0008
+SIR				  Byte	 DGROUP:0000
+SIR2				  Byte	 DGROUP:0033
+START				  Near	 _TEXT:001F
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  0058 Word	  Public  DATA
+_TEXT				  16  0050 Word	  Public  CODE
+

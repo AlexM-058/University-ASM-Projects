@@ -1,0 +1,79 @@
+Turbo Assembler	 Version 3.0	    11/19/25 19:33:42	    Page 1
+try1.asm
+
+
+
+      1	0000			     .MODEL SMALL
+      2	0000			     .STACK 100h
+      3
+      4	0000			     .DATA
+      5	0000  41 63 65 73 74 20	73+  sir DB 'Acest sir va fi copiat!$'
+      6	      69 72 20 76 61 20	66+
+      7	      69 20 63 6F 70 69	61+
+      8	      74 21 24
+      9	0018  76		     char db 'v'
+     10	      =0019		     size equ $-sir
+*Warning* try1.asm(7) Reserved word used as symbol: SIZE
+     11	0019			     .CODE
+     12	0000  B8 0000s			 MOV AX, @DATA
+     13	0003  8E D8			 MOV DS, AX
+     14	0005  8E C0			 MOV ES, AX
+     15	0007  FC			 CLD
+     16	0008  BF 0000r			 LEA DI, sir
+     17	000B  A0 0018r			 MOV AL, char
+     18	000E  B9 0019			 MOV CX, size
+     19	0011  F2> AE			 REPNE SCASB
+     20	0013  BB 0019			 MOV BX, size
+     21	0016  2B D9			 SUB BX, CX
+     22	0018  B4 02			 MOV AH	, 02H
+     23	001A  8A D3			 MOV DL, BL
+     24	001C  80 C2 30			 ADD DL, '0'
+     25
+     26	001F  CD 21			 INT 21H
+     27
+     28
+     29	0021  B4 4C			 MOV AH, 4Ch
+     30	0023  CD 21			 INT 21h
+     31
+     32				     END
+Turbo Assembler	 Version 3.0	    11/19/25 19:33:42	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11/19/25"
+??FILENAME			  Text	 "try1	  "
+??TIME				  Text	 "19:33:42"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 TRY1
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+CHAR				  Byte	 DGROUP:0018
+SIR				  Byte	 DGROUP:0000
+SIZE				  Number 0019
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  0019 Word	  Public  DATA
+_TEXT				  16  0025 Word	  Public  CODE
+Turbo Assembler	 Version 3.0	    11/19/25 19:33:42	    Page 3
+Error Summary
+
+
+
+*Warning* try1.asm(7) Reserved word used as symbol: SIZE
+

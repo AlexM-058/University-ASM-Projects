@@ -1,0 +1,75 @@
+Turbo Assembler	 Version 3.0	    11/19/25 17:03:38	    Page 1
+Copiat.asm
+
+
+
+      1	0000			     ﻿.MODEL SMALL
+      2	0000			     .STACK 100h
+      3
+      4	0000			     .DATA
+      5	0000  41 63 65 73 74 20	73+  sir DB 'Acest sir va fi copiat!$'
+      6	      69 72 20 76 61 20	66+
+      7	      69 20 63 6F 70 69	61+
+      8	      74 21 24
+      9	0018  19*(??)		     copie DB 25 DUP(?)
+     10
+     11	0031			     .CODE
+     12	0000  B8 0000s			 MOV AX, @DATA
+     13	0003  8E D8			 MOV DS, AX
+     14	0005  8E C0			 MOV ES, AX
+     15	0007  FC			 CLD
+     16	0008  BE 0000r			 LEA SI, sir
+     17	000B  BF 0018r			 LEA DI, copie
+     18
+     19	000E			     parcurgere:
+     20	000E  AC			 LODSB
+     21	000F  AA			 STOSB
+     22	0010  3C 24			 CMP AL, '$'
+     23	0012  74 02			 JE final
+     24	0014  EB F8			 JMP parcurgere
+     25
+     26	0016			     final:
+     27	0016  B4 09			 MOV AH, 09h
+     28	0018  BA 0018r			 LEA DX, copie
+     29	001B  CD 21			 INT 21h
+     30
+     31	001D  B4 4C			 MOV AH, 4Ch
+     32	001F  CD 21			 INT 21h
+     33
+     34				     END
+Turbo Assembler	 Version 3.0	    11/19/25 17:03:38	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "11/19/25"
+??FILENAME			  Text	 "Copiat  "
+??TIME				  Text	 "17:03:38"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 COPIAT
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+COPIE				  Byte	 DGROUP:0018
+FINAL				  Near	 _TEXT:0016
+PARCURGERE			  Near	 _TEXT:000E
+SIR				  Byte	 DGROUP:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  0031 Word	  Public  DATA
+_TEXT				  16  0021 Word	  Public  CODE
+

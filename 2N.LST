@@ -1,0 +1,145 @@
+Turbo Assembler	 Version 3.0	    01/14/26 12:06:46	    Page 1
+2n.asm
+
+
+
+      1				     ;2	la puterea n folosind recursivitatea
+      2	0000			     .model small
+      3	0000			     .stack 100h
+      4	0000			     .data
+      5	0000  000E			     n dw 14
+      6	0002  0008			     n2	dw 8
+      7	0004  20 32 20 6C 61 20	31+	     sir db ' 2	la 12 este : $'
+      8	      32 20 65 73 74 65	20+
+      9	      3A 20 24
+     10	0015  ????			     REZ DW ?
+     11	0017  0D 0A 52 65 63 75	72+	     SIR2 DB 13, 10,'Recursivitate pana	la 6 este : $'
+     12	      73 69 76 69 74 61	74+
+     13	      65 20 70 61 6E 61	20+
+     14	      6C 61 20 36 20 65	73+
+     15	      74 65 20 3A 20 24
+     16	0039  ????			     z dw ?
+     17	003B			     .code
+     18	0000			     rec proc near
+     19	0000  3D 0000			 cmp ax, 0
+     20	0003  74 09			 je fin
+     21	0005  50			 push ax
+     22	0006  48			 dec ax
+     23	0007  E8 FFF6			 call rec
+     24	000A  5B			 pop bx
+     25	000B  03 C0			 add ax, ax
+     26	000D  C3			 ret
+     27	000E			     fin:
+     28	000E  B8 0001			 mov ax, 1
+     29	0011  C3			 ret
+     30	0012			     rec endp
+     31	0012			     aifs proc near
+     32	0012  BB 000A		     mov bx, 10
+     33	0015  B9 0000		     MOV CX, 0
+     34	0018			     ET1:
+     35	0018  33 D2		     XOR DX,dx
+     36	001A  F7 F3		     DIV BX
+     37	001C  52		     PUSH DX
+     38	001D  41		     INC CX
+     39	001E  3D 0000		     CMP AX,0
+     40	0021  75 F5		     JNZ ET1
+     41	0023			     ET2:
+     42	0023  5A		     POP DX
+     43	0024  80 C2 30		     ADD DL, '0'
+     44	0027  B4 02		     MOV AH, 02h
+     45	0029  CD 21		     INT 21h
+     46	002B  E2 F6		     LOOP ET2
+     47	002D  C3		     ret
+     48	002E			     endp aifs
+     49
+     50	002E			     rec_f proc	near
+     51	002E  3D 0000		     cmp ax, 0
+     52	0031  74 09		     je	fin_f
+     53	0033  50		     push ax
+     54	0034  48		     dec ax
+     55	0035  E8 FFF6		     call rec_f
+     56	0038  5B		     pop bx
+     57	0039  F7 E3		     mul bx
+Turbo Assembler	 Version 3.0	    01/14/26 12:06:46	    Page 2
+2n.asm
+
+
+
+     58	003B  C3		     ret
+     59
+     60	003C			     fin_f:
+     61	003C  B8 0001		     mov ax, 1
+     62	003F  C3		     ret
+     63	0040			     endp rec_f
+     64	0040			     START:
+     65	0040  B8 0000s		     mov ax, @data
+     66	0043  8E D8		     mov ds, ax
+     67	0045  A1 0000r		     mov ax, n
+     68	0048  E8 FFB5		     call rec
+     69	004B  A3 0015r		     mov REZ, ax
+     70	004E  BA 0004r		     mov dx, offset sir
+     71	0051  B4 09		     mov ah, 09h
+     72	0053  CD 21		     INT 21h
+     73
+     74	0055  A1 0015r		     mov ax, REZ
+     75	0058  E8 FFB7		     call aifs
+     76
+     77	005B  A1 0002r		     mov ax,[n2]
+     78	005E  E8 FFCD		     call rec_f
+     79	0061  A3 0039r		     mov z, ax
+     80	0064  BA 0017r		     mov dx, offset SIR2
+     81	0067  B4 09		     mov ah, 09h
+     82	0069  CD 21		     INT 21H
+     83	006B  A1 0039r		     mov ax, z
+     84	006E  E8 FFA1		     call aifs
+     85
+     86	0071  B4 4C		     MOV AH ,4CH
+     87	0073  CD 21		     INT 21H
+     88
+     89				     END START
+Turbo Assembler	 Version 3.0	    01/14/26 12:06:46	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "2n	  "
+??TIME				  Text	 "12:06:46"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 2N
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+AIFS				  Near	 _TEXT:0012
+ET1				  Near	 _TEXT:0018
+ET2				  Near	 _TEXT:0023
+FIN				  Near	 _TEXT:000E
+FIN_F				  Near	 _TEXT:003C
+N				  Word	 DGROUP:0000
+N2				  Word	 DGROUP:0002
+REC				  Near	 _TEXT:0000
+REC_F				  Near	 _TEXT:002E
+REZ				  Word	 DGROUP:0015
+SIR				  Byte	 DGROUP:0004
+SIR2				  Byte	 DGROUP:0017
+START				  Near	 _TEXT:0040
+Z				  Word	 DGROUP:0039
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  003B Word	  Public  DATA
+_TEXT				  16  0075 Word	  Public  CODE
+

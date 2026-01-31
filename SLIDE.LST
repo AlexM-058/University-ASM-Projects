@@ -1,0 +1,145 @@
+Turbo Assembler	 Version 3.0	    01/14/26 13:27:14	    Page 1
+slide.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 100h
+      3	0000			     .data
+      4	0000  73 73 73 73 73 73	74+	 sir1 db 'sssssstsetsstestsssssss', 0
+      5	      73 65 74 73 73 74	65+
+      6	      73 74 73 73 73 73	73+
+      7	      73 73 00
+      8	      =0018			 len1 equ $-sir1
+      9	0018  74 65 73 74 00		 str1 db 'test',0
+     10	001D  47 61 73 69 74 20	6C+	 msg_gasit db 'Gasit la	index: $'
+     11	      61 20 69 6E 64 65	78+
+     12	      3A 20 24
+     13	002E  4E 75 20 61 20 66	6F+	 msg_nu	   db 'Nu a fost gasit.$'
+     14	      73 74 20 67 61 73	69+
+     15	      74 2E 24
+     16	003F			     .code
+     17	0000			     afis proc near
+     18
+     19	0000  B9 0000		      mov cx,0
+     20	0003  BB 000A		      mov bx, 10
+     21	0006			      et2:
+     22	0006  33 D2		      xor dx,dx
+     23	0008  F7 F3		      div bx
+     24	000A  52		      push dx
+     25	000B  41		      inc cx
+     26	000C  3D 0000		      cmp ax, 0
+     27	000F  75 F5		       jne et2
+     28	0011			       et3:
+     29	0011  5A		       pop dx
+     30	0012  80 C2 30		       add dl, '0'
+     31	0015  B4 02		       mov ah, 02h
+     32	0017  CD 21		       int 21h
+     33	0019  E2 F6		       loop et3
+     34	001B  C3		       ret
+     35	001C			       endp afis
+     36	001C			     START:
+     37	001C  B8 0000s		     MOV AX,@data
+     38	001F  8E D8		     MOV DS,AX
+     39	0021  8E C0		     MOV ES,AX
+     40
+     41	0023  BE 0000r		     MOV SI, OFFSET sir1
+     42	0026  BB 0000		     mov bx, 0
+     43
+     44	0029			     search:
+     45	0029  8A 04		     mov al, [si]
+     46	002B  3C 00		     cmp al, 0
+     47	002D  74 2E		     je	not_found
+     48
+     49	002F  56		     push si
+     50	0030  BF 0018r		     mov di, offset str1
+     51
+     52	0033			     et1:
+     53	0033  8A 25		     mov ah, [di]
+     54	0035  80 FC 00		     cmp ah, 0
+     55	0038  74 0F		     je	found
+     56
+     57	003A  8A 04		     mov al, [si]
+Turbo Assembler	 Version 3.0	    01/14/26 13:27:14	    Page 2
+slide.asm
+
+
+
+     58	003C  3A C4		     cmp al, ah
+     59	003E  75 04		     jne not_equal
+     60	0040  46		     INC SI
+     61	0041  47		     INC DI
+     62	0042  EB EF		     jmp et1
+     63	0044			     not_equal:
+     64	0044  5E		     pop si
+     65	0045  46		     INC SI
+     66	0046  43		     inc bx
+     67	0047  EB E0		     jmp search
+     68
+     69	0049			     found:
+     70	0049  5E		     pop si
+     71				     ; dec si
+     72	004A  81 EE 0000r	     sub si, offset sir1
+     73	004E  B4 09		     mov ah, 09h
+     74	0050  BA 001Dr		     mov dx, offset msg_gasit
+     75	0053  CD 21		     int 21h
+     76	0055  8B C6		     mov ax, si
+     77	0057  E8 FFA6		     call afis
+     78	005A  EB 08 90		     jmp fin
+     79
+     80	005D			     not_found:
+     81	005D  B4 09			 mov ah,09h
+     82	005F  BA 002Er			 mov dx, offset	msg_nu
+     83	0062  CD 21			 int 21h
+     84	0064			     fin:
+     85	0064  B4 4C			 mov ah,4ch
+     86	0066  CD 21			 int 21h
+     87
+     88				     END START
+Turbo Assembler	 Version 3.0	    01/14/26 13:27:14	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "slide	  "
+??TIME				  Text	 "13:27:14"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 SLIDE
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+AFIS				  Near	 _TEXT:0000
+ET1				  Near	 _TEXT:0033
+ET2				  Near	 _TEXT:0006
+ET3				  Near	 _TEXT:0011
+FIN				  Near	 _TEXT:0064
+FOUND				  Near	 _TEXT:0049
+LEN1				  Number 0018
+MSG_GASIT			  Byte	 DGROUP:001D
+MSG_NU				  Byte	 DGROUP:002E
+NOT_EQUAL			  Near	 _TEXT:0044
+NOT_FOUND			  Near	 _TEXT:005D
+SEARCH				  Near	 _TEXT:0029
+SIR1				  Byte	 DGROUP:0000
+START				  Near	 _TEXT:001C
+STR1				  Byte	 DGROUP:0018
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  003F Word	  Public  DATA
+_TEXT				  16  0068 Word	  Public  CODE
+

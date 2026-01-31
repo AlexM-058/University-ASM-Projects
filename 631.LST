@@ -1,0 +1,136 @@
+Turbo Assembler	 Version 3.0	    12/03/25 19:29:56	    Page 1
+631.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 100
+      3	0000			     .data
+      4
+      5	0000  ????????			     nr	dd ?
+      6
+      7	0004			     .code
+      8	0000			     Count proc	near
+      9	0000  A1 0000r		     Mov ax, word ptr nr
+     10	0003			     CHECK:
+     11	0003  3D 0000		     Cmp ax, 0
+     12	0006  74 07		     Je	DONE
+     13	0008  D1 E0		     SHL AX, 1
+     14	000A  83 D1 00		     ADC CX , 0
+     15	000D  EB F4		     Jmp CHECK
+     16	000F			     DONE:
+     17	000F  E8 0001		     Call UPPER
+     18	0012  C3		     Ret
+     19	0013			     Count Endp
+     20
+     21	0013			     UPPER proc	near
+     22	0013  8B 16 0002r	     Mov DX , word ptr [nr+2]
+     23	0017			     CHECK_1:
+     24	0017  83 FA 00		     Cmp DX, 0
+     25
+     26	001A  74 07		     Je	DONE_1
+     27
+     28	001C  D1 E2		     SHL DX, 1
+     29	001E  83 D1 00		     ADC CX , 0
+     30	0021  EB F4		     Jmp CHECK_1
+     31	0023			     DONE_1:
+     32	0023  C3		     RET
+     33	0024			     UPPER Endp
+     34	0024			      WRITENR proc near
+     35
+     36	0024  8B C1		     MOV AX, CX
+     37	0026  BB 000A		     MOV BX, 10
+     38	0029  BE 0000		     MOV SI, 0
+     39	002C			     CONV_LOOP:
+     40	002C  33 D2		     XOR DX, DX
+     41	002E  F7 F3		     DIV BX
+     42	0030  80 C2 30		     ADD DL,'0'
+     43	0033  52		     PUSH DX
+     44	0034  46		     INC SI
+     45	0035  3D 0000		     CMP AX, 0
+     46	0038  75 F2		     JNE CONV_LOOP
+     47
+     48	003A			     PRINT_LOOP:
+     49
+     50	003A  5A		     POP DX
+     51	003B  B4 02		     MOV AH,02H
+     52	003D  CD 21		     INT 21H
+     53	003F  4E		     DEC SI
+     54
+     55	0040  75 F8		     JNZ PRINT_LOOP
+     56	0042  C3		     RET
+     57	0043			      WRITENR  endp
+Turbo Assembler	 Version 3.0	    12/03/25 19:29:56	    Page 2
+631.asm
+
+
+
+     58	0043			      READ PROC	NEAR
+     59	0043  B9 0004		     MOV CX, 4
+     60	0046  BB 0003		     MOV BX, 3
+     61	0049  B4 01		      et1 :MOV AH, 01H
+     62	004B  CD 21		     INT 21H
+     63	004D  2C 30		     SUB AL, '0'
+     64	004F  88 87 0000r	     MOV BYTE PTR nr[bx], al
+     65	0053  4B		     DEC BX
+     66	0054  E2 F3		     LOOP et1
+     67	0056  C3		     RET
+     68	0057			     READ ENDP
+     69
+     70	0057			     start :
+     71
+     72
+     73	0057  B8 0000s			     Mov ax,@data
+     74	005A  8E D8			     Mov ds, ax
+     75	005C  E8 FFE4			     CALL READ
+     76	005F  B9 0000			     Mov cx , 0
+     77	0062  E8 FF9B			     Call Count
+     78	0065  E8 FFBC			     Call WRITENR
+     79	0068  B4 4C			     MOV AH, 4CH
+     80	006A  CD 21			     INT 21H
+     81				     end start
+Turbo Assembler	 Version 3.0	    12/03/25 19:29:56	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "12/03/25"
+??FILENAME			  Text	 "631	  "
+??TIME				  Text	 "19:29:56"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 631
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+CHECK				  Near	 _TEXT:0003
+CHECK_1				  Near	 _TEXT:0017
+CONV_LOOP			  Near	 _TEXT:002C
+COUNT				  Near	 _TEXT:0000
+DONE				  Near	 _TEXT:000F
+DONE_1				  Near	 _TEXT:0023
+ET1				  Near	 _TEXT:0049
+NR				  Dword	 DGROUP:0000
+PRINT_LOOP			  Near	 _TEXT:003A
+READ				  Near	 _TEXT:0043
+START				  Near	 _TEXT:0057
+UPPER				  Near	 _TEXT:0013
+WRITENR				  Near	 _TEXT:0024
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0064 Para	  Stack	  STACK
+  _DATA				  16  0004 Word	  Public  DATA
+_TEXT				  16  006C Word	  Public  CODE
+

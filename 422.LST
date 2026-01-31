@@ -1,0 +1,100 @@
+Turbo Assembler	 Version 3.0	    01/14/26 08:36:10	    Page 1
+422.asm
+
+
+
+      1	0000			     .MODEL SMALL
+      2	0000			     .STACK 100H
+      3	0000			     .DATA
+      4				     ;VOM CREEA	UN COD CARE FACE CONVERSIA UNUI	NUMAR HEXADECIMAL MARE IN ZECIMAL SI AFISEAZA	    +
+      5				     REZULTATUL
+      6	0000  145A789F			 NR1 DD	145A789Fh
+      7					; NR2 dd 92457ABCh
+      8	0004  00000000			NR2 DD 0H
+      9	0008  ????????			 RES dd	?
+     10	000C			     .CODE
+     11	0000			     AFIS PROC NEAR
+     12	0000  BB 000A		     MOV BX, 10
+     13	0003  B9 0000		     mov CX, 0
+     14	0006			     ET1:
+     15	0006  A1 000Ar		     MOV AX, WORD PTR [RES + 2]
+     16	0009  33 D2		      XOR DX, DX
+     17	000B  BA 0000		     MOV DX, 0
+     18
+     19	000E  F7 F3		     DIV BX
+     20	0010  A3 000Ar		     MOV WORD PTR [RES + 2], AX
+     21
+     22	0013  A1 0008r		     MOV AX, WORD PTR [RES]
+     23	0016  F7 F3		     DIV BX
+     24	0018  A3 0008r		     MOV WORD PTR [RES], AX
+     25	001B  52		     PUSH DX
+     26	001C  41		     INC CX
+     27
+     28	001D  A1 0008r		     MOV AX, WORD PTR [RES]
+     29	0020  0B 06 000Ar	     OR	AX, WORD PTR [RES + 2]
+     30	0024  75 E0		     JNZ ET1
+     31
+     32	0026			     PRINT_LOOP:
+     33	0026  5A			 POP DX
+     34	0027  B4 02			 MOV AH, 02h
+     35	0029  80 C2 30			 ADD DL, '0'
+     36	002C  CD 21			 INT 21h
+     37	002E  E2 F6			 LOOP PRINT_LOOP
+     38	0030  C3			 RET
+     39
+     40
+     41	0031			     ENDP AFIS
+     42	0031			     START:
+     43	0031  B8 0000s			 MOV AX, @DATA
+     44	0034  8E D8			 MOV DS,ax
+     45
+     46	0036  A1 0000r			 MOV AX, WORD PTR [NR1]
+     47	0039  8B 16 0002r		 MOV DX, WORD PTR [NR1 + 2]
+     48
+     49
+     50	003D  A3 0008r			 MOV WORD PTR [RES], AX
+     51	0040  89 16 000Ar		 MOV WORD PTR [RES + 2], DX
+     52
+     53	0044  E8 FFB9			 CALL AFIS
+     54	0047  B4 4C			 MOV AH, 4Ch
+     55	0049  CD 21			 INT 21h
+     56					 END START
+Turbo Assembler	 Version 3.0	    01/14/26 08:36:10	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "422	  "
+??TIME				  Text	 "08:36:10"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 422
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+AFIS				  Near	 _TEXT:0000
+ET1				  Near	 _TEXT:0006
+NR1				  Dword	 DGROUP:0000
+NR2				  Dword	 DGROUP:0004
+PRINT_LOOP			  Near	 _TEXT:0026
+RES				  Dword	 DGROUP:0008
+START				  Near	 _TEXT:0031
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  000C Word	  Public  DATA
+_TEXT				  16  004B Word	  Public  CODE
+

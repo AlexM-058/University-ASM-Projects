@@ -1,0 +1,118 @@
+Turbo Assembler	 Version 3.0	    01/14/26 08:18:52	    Page 1
+346.asm
+
+
+
+      1				     ;Sa se scrie un porgram care aduna	2 numere in format BCD imperechat
+      2				     ;pentru impachetat(Packed BCD) avem urmatoarele comenzi utile :
+      3				     ;DAA-Decimal Adjust for Addition -	DUPA ADUNARI
+      4				     ;DAS-Decimal Adjust for Subtraction - DUPA	SCADERI
+      5				     ;pentru neimpachetat (Unpacked BCD) avem urmatoarele comenzi utile:
+      6				     ;AAA-ASCII	Adjust for Addition - DUPA ADUNARI
+      7				     ;AAS-ASCII	Adjust for Subtraction - DUPA SCADERI
+      8				     ;AAM-ASCII	Adjust for Multiplication - DUPA INMULTIRI
+      9				     ;AAD-ASCII	Adjust for Division - DUPA IMPARTIRI
+     10	0000			     .MODEL SMALL
+     11	0000			     .STACK 100H
+     12	0000			     .DATA
+     13	0000  1985		       NR_BCD_1	dw 1985h
+     14	0002  2344		       NR_BCD_2	dw 2344h
+     15	0004  ????		       res dw ?
+     16	0006			     .CODE
+     17	0000			     START:
+     18	0000  B8 0000s			 MOV AX, @DATA
+     19	0003  8E D8			 MOV DS, AX
+     20
+     21	0005  A0 0000r			 MOV Al,byte ptr [NR_BCD_1]
+     22	0008  8A 1E 0002r		 MOV bl, byte ptr [NR_BCD_2]
+     23	000C  02 C3			 add al, bl
+     24	000E  27			 DAA
+     25	000F  8A C8			 mov cl, al
+     26	0011  A0 0001r			 mov al, byte ptr [NR_BCD_1 + 1]
+     27	0014  8A 1E 0003r		 mov bl, byte ptr [NR_BCD_2 + 1]
+     28	0018  12 C3			 Adc Al, Bl
+     29	001A  27			 DAA
+     30	001B  8A E0			 mov ah,al
+     31	001D  8A C1			 mov al,cl
+     32	001F  A3 0004r			 mov  [res], AX
+     33
+     34
+     35	0022  8B 1E 0004r		mov bx,	[res]
+     36	0026  8A C7		       mov al, bh
+     37	0028  24 F0		     and al, 0F0h
+     38	002A  D0 E8 D0 E8 D0 E8	D0+  shr al, 4
+     39	      E8
+     40	0032  04 30		     add al, '0'
+     41	0034  8A D0		     mov dl, al
+     42	0036  B4 02		     mov ah, 02h
+     43	0038  CD 21		     int 21h
+     44
+     45	003A  8A C7		     mov al, bh
+     46	003C  24 0F		     and al, 0Fh
+     47	003E  04 30		     add al, '0'
+     48	0040  8A D0		     mov dl, al
+     49	0042  B4 02		     mov ah, 02h
+     50	0044  CD 21		     int 21h
+     51
+     52	0046  8A C3		     mov al, bl
+     53	0048  24 F0		     and al, 0F0h
+     54	004A  D0 E8 D0 E8 D0 E8	D0+  shr al, 4
+     55	      E8
+     56	0052  04 30		     add al, '0'
+     57	0054  8A D0		     mov dl, al
+Turbo Assembler	 Version 3.0	    01/14/26 08:18:52	    Page 2
+346.asm
+
+
+
+     58	0056  B4 02		     mov ah, 02h
+     59	0058  CD 21		     int 21h
+     60
+     61	005A  8A C3		     mov al, bl
+     62	005C  24 0F		     and al, 0Fh
+     63	005E  04 30		     add al, '0'
+     64	0060  8A D0		     mov dl, al
+     65	0062  B4 02		     mov ah, 02h
+     66	0064  CD 21		     int 21h
+     67
+     68	0066  B4 4C		      FIN:   MOV Ah, 4Ch
+     69	0068  CD 21			 int 21h
+     70
+     71				       END START
+Turbo Assembler	 Version 3.0	    01/14/26 08:18:52	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "346	  "
+??TIME				  Text	 "08:18:52"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 346
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+FIN				  Near	 _TEXT:0066
+NR_BCD_1			  Word	 DGROUP:0000
+NR_BCD_2			  Word	 DGROUP:0002
+RES				  Word	 DGROUP:0004
+START				  Near	 _TEXT:0000
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  0006 Word	  Public  DATA
+_TEXT				  16  006A Word	  Public  CODE
+

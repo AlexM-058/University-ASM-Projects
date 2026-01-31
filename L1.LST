@@ -1,0 +1,94 @@
+Turbo Assembler	 Version 3.0	    10/08/25 19:31:28	    Page 1
+L1.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 100
+      3	0000			     .data
+      4	0000  01 02 03 04 05 0A*  +  tabel db 1, 2, 3, 4, 5, 10	dup(?)
+      5	      (??)
+      6	000F  0001 0002	0003 007C +  tabell dw 1, 2, 3,	124, 12
+      7	      000C
+      8	0019  00000001 00000002	  +  tabel2 dd 1, 2, 1234H
+      9	      00001234
+     10	0025  0000000000000001	  +  tabel3 dq 1, 2, 12345678H
+     11	      0000000000000002	  +
+     12	      0000000012345678
+     13	003D  00000000000000000001+  tabel4 dt 1, 2,, 1234567890H
+     14	      00000000000000000002+
+     15	      ????????????????????+
+     16	      00000000001234567890
+     17	0065			     .code
+     18	0000			     start:
+     19	0000  B8 0000s		     mov ax, @data
+     20	0003  8E D8		     mov ds, ax
+     21	0005  B8 0014		     mov ax, 14h
+     22	0008  B8 000E		     mov ax, 14
+     23	000B  A0 0000r		     mov al, tabel
+     24	000E  A0 0001r		     mov al, tabel [1]
+     25	0011  A1 0000r		     mov ax, word ptr tabel
+     26	0014  A1 0002r		     mov ax, word ptr tabel [2]
+     27
+     28	0017  BB 0000r		     mov bx, offset tabel
+     29
+     30	001A  8A 47 01		     mov al, [bx+1]
+     31
+     32	001D  8A 07		     mov al, [bx]
+     33
+     34	001F  BB 0005		     mov bx, 5
+     35	0022  8A 87 0000r	     mov al, tabel [bx]
+     36
+     37	0026  BE 0001		     mov si, 1
+     38	0029  8A 00		     mov al, [bx] [si]
+     39
+     40	002B  BE 0006		     mov si, 6
+     41	002E  C6 00 02		     mov byte ptr [bx] [si], 2
+     42
+     43	0031  BD 0000r		     mov bp, offset tabel
+     44	0034  8A 46 00		     mov al, [bp]
+     45
+     46	0037  3E: C6 42	01 07	     mov byte ptr ds: [bp] [si]	[1], 7
+     47	003C  3E: C7 42	01 0019	     mov word ptr ds: [bp] [si]	[1], 19H
+     48
+     49	0042  B4 4C		     mov ah, 4ch
+     50	0044  CD 21		     int 21h
+     51				     end start
+Turbo Assembler	 Version 3.0	    10/08/25 19:31:28	    Page 2
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "10/08/25"
+??FILENAME			  Text	 "L1	  "
+??TIME				  Text	 "19:31:28"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 L1
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+START				  Near	 _TEXT:0000
+TABEL				  Byte	 DGROUP:0000
+TABEL2				  Dword	 DGROUP:0019
+TABEL3				  Qword	 DGROUP:0025
+TABEL4				  Tbyte	 DGROUP:003D
+TABELL				  Word	 DGROUP:000F
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0064 Para	  Stack	  STACK
+  _DATA				  16  0065 Word	  Public  DATA
+_TEXT				  16  0046 Word	  Public  CODE
+

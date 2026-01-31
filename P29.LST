@@ -1,0 +1,441 @@
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 1
+p29.asm
+
+
+
+      1	0000			     .model small
+      2	0000			     .stack 100
+      3	0000			     .data
+      4	0000  ????			     rez dw ?						;2B
+      5	0002  0A*(CE)			     rez1 db 10	dup(0CEh)				;10B
+      6	000C  00			     rez2 db 0						 ;1B
+      7	000D  FFFF			     rez3 dw 0FFFFH					      ;2B
+      8	000F  0003			     rez4 dw 3						 ;2B
+      9	0011  001C			     rez5 dw 28						  ;2B
+     10	0013  0002			     rez6 dw 2						 ;2B
+     11	0015  0006			     rez7 dw 6						  ;2B
+     12	0017  0021			     rez8 dw 33						  ;2B
+     13	0019  0141			     rez9 dw 321					   ;2B
+     14	001B  0000			     rez10 dw 0						  ;2B
+     15	001D  0000			     rez11 dw 0						  ;2B
+     16	001F  0031			     rez12 dw 031h					     ;2B
+     17	0021  0000			     rez13 dw 0						  ;2B
+     18	0023  0031			     rez14 dw 031h					     ;2B
+     19	      =0025			     rezSize equ $-rez ; Pe scurt: $ înseamnă	"aici",	iar rez	este "începutul".	    +
+     20				     Diferența	lor dă	lungimea totală a blocului de date definit anterior.
+     21					     ;TOTAL REZ	= 37
+     22	0025  4293			     v1	dw 04293h					     ;2B
+     23	0027  54EC			     v2	dw 054ECh					    ;2B
+     24	0029  9DD4			     v3	dw 09DD4h					    ;2B
+     25	002B  456F			     v4	dw 0456Fh					    ;2B	// PANA	AICI AVEM 45
+     26	002D  456F			     v5	dw 0456Fh
+     27
+     28	002F  00000025sr	  +	     tab dd v1,	v2, v3,	v4, v5
+     29	      00000027sr	  +
+     30	      00000029sr	  +
+     31	      0000002Bsr	  +
+     32	      0000002Dsr
+     33	0043  00000002sr		     adresa dd rez1 ; salveaza adresa de la inceputul sirului
+     34
+     35
+     36	0047  41 42 43 44 45 46	47+	     text db 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+     37	      48 49 4A 4B 4C 4D	4E+
+     38	      4F 50 51 52 53 54	55+
+     39	      56 57 58 59 5A
+     40
+     41	0061  33 9E F3 00 D3		     tabel db 033h, 09Eh, 0F3h,0, 0D3h
+     42
+     43	0066  33 9E F3 E5 D3		     tabel2 db 033h, 09Eh, 0F3h, 0E5h, 0D3h
+     44
+     45	006B  4DDD D0FA	9BF3 956A +	     table5 dw	04DDDh,	0D0FAh,	09BF3h,	0956Ah,	0E525h,04DDDh
+     46	      E525 4DDD
+     47	0077  41 42 43 06 09 0B	2A+	     sir db 'ABC',6,9,11,42,9,0FFh,-3,0,'ABCD'
+     48	      09 FF FD 00 41 42	43+
+     49	      44
+     50	      =000F			     lengthSir equ $-sir
+     51	*086				     alfa struc
+     52	*000  01*(??)				     a1	db ?
+     53	*001  01*(0D)				     a2	db 15Q
+     54	*002  01*(008F)				     a3	dw 0008Fh
+     55	*004				     alfa ends
+     56	0086  04*(8E 0D	8646)		     tabx alfa 4 dup (<08Eh, , 08646h>)
+     57	0096  0A*(??)			     dest db 10	dup(?)
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 2
+p29.asm
+
+
+
+     58					     ;skip
+     59	00A0  50 32 39 2E 74 78	74+	     filename db 'P29.txt',0 ; adugam P29.txt in memorie si 0 la final sa stim unde se	    +
+     60	      00		     termina sirul
+     61	00A8  ????			     handler dw	?
+     62	00AA  20			     space db '	'
+     63					     ;end skip
+     64	00AB			     .code
+     65	0000			     salvareInFisier proc
+     66					     ;CREATE FILE.
+     67	0000  B4 3C				       mov  ah,	3ch ;functia dos pentru	creeare	unui Fisier
+     68	0002  B9 0000				       mov  cx,	0 ; atributil fisierului
+     69	0005  BA 00A0r				       mov  dx,	offset filename	;adresa	sirului	cu numele disierului
+     70	0008  CD 21				       int  21h	 ; apelarea dos
+     71
+     72						     ;PRESERVE FILE HANDLER RETURNED.
+     73	000A  A3 00A8r				       mov  handler, ax	; este id ul fisierului	creeat , modalitatea de	a  manipula +
+     74				     fisierul
+     75
+     76						     ;WRITE STRING.
+     77	000D  B4 40				       mov  ah,	40h ; functia dos pentru scriere in fisier
+     78	000F  8B 1E 00A8r			       mov  bx,	handler	; aducem id ul fisierului
+     79
+     80						       ;REZ
+     81	0013  B9 0025				       mov  cx,	rezSize	 ; aici	avem numarul de	bytes de scris in fisier
+     82	0016  BA 0000r				       mov  dx,	offset rez ; adresa de inceput a datelor de scris in fiseir
+     83	0019  CD 21				       int  21h
+     84
+     85						       ;CLOSE FILE (OR DATA WILL BE LOST).
+     86	001B  B4 3E				       mov  ah,	3eh ; functia DOS pentru inchiderea fisierului
+     87	001D  8B 1E 00A8r			       mov  bx,	handler	; id ul	fisierului care	vrem sa	l inchidem
+     88	0021  CD 21				       int  21h
+     89	0023  C3			 ret
+     90	0024			     salvareInFisier endp
+     91
+     92	0024			     start:
+     93	0024  B8 0000s				     mov ax, @data
+     94	0027  8E D8				     mov ds, ax
+     95	0029  8E C0				     mov es, ax
+     96
+     97						     ;REZ
+     98	002B  BB 000C				     mov bx, 12
+     99	002E  C4 BF 002Fr			     les di, tab[bx]
+    100					     ;----------------------------------------------------------
+    101				     ; tab dd v1, v2, v3, v4, v5
+    102				     ; - tab este un vector de pointeri	(fiecare dd = 4	bytes)
+    103				     ; - tab[0]	= adresa lui v1, tab[4]	= adresa lui v2, ..., tab[12] =	adresa lui v4
+    104				     ; - BX în	[tab + BX] este	offset în BYTES
+    105				     ; - LES DI, tab[bx] încarcă ES:DI cu adresa elementului corespunzător
+    106				     ; - Nu se încarcă valoarea efectivă a v4, ci doar adresa lui
+    107				     ;----------------------------------------------------------
+    108	0032  8B 4D F9				     mov cx, [di - 7]
+    109					     ; mov cx, [di - 7]
+    110				     ; -> citește 2 bytes de la adresa	(DI - 7)
+    111				     ; -> pune valoarea	respectivă în	CX
+    112				     ; -> nu modifică v4 și nu scade 7 din valoarea lui v4 DECI IN CX	VA FI 9300H
+    113
+    114
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 3
+p29.asm
+
+
+
+    115	0035  BE FFFD				     mov si, -3	; SI = -3
+    116	0038  BB 0004				     mov bx, 4	; BX = 4
+    117	003B  8B 80 006Br			     mov ax, word ptr table5[bx+si] ; se incepe	de la adresa tabel5 +4 - 3 si ajunem+
+    118				     la	adresa 1 din tabel care	inglobeaza FA4dh
+    119	003F  0B C1				     or	ax, cx ; se face un sau	logic intre ax si cx si	avem asa :
+    120					     ;-----------------------------------
+    121					     ; High byte (FA) este combinat cu 93 folosind OR -> devine	FB
+    122					     ; Low byte	(4D) este combinat cu 00 folosind OR ->	rămâne 4D
+    123
+    124					     ;-----------------------------------
+    125	0041  A3 0000r				     mov rez, ax ; deci	in ax o	sa avem	FB4Dh
+    126						     ;endRez
+    127
+    128						     ;rez1
+    129	0044  FC				     CLD ; seteaza Direction flag la 0 pentru a	incrementa SI si DI in operatiile de+
+    130				     string
+    131	0045  C5 3E 0043r		     lds di, adresa ; adresa tine adresa de la inceputul sirului in rez1 , iar cu lds	    +
+    132				     incarcam DS:DI cu adresa respectiva
+    133	0049  83 C7 04				     add di, 4 ; incrementam cu	4 di
+    134	004C  BE 0047r				     lea si, text ; pointeaza la primul	caracter din text
+    135	004F  A0 004Dr				     mov al, text[6] ; incarcam	caracterul de pe pozitia 7 in al  // care este g
+    136	0052  B9 0005				     mov cx, 5
+    137	0055  F3> AA				     rep stosb
+    138						     ;endRez1
+    139						     ;text db 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    140					    ; ================== rez1 ==================
+    141				     ; 1️⃣ Liniile cu DI: SETEAZĂ DESTINAȚIA
+    142				     ;	  lds di, adresa  ; DI = offset	+ DS = segment → începutul vectorului rez1
+    143				     ;	  add di, 4	  ; sari peste primii 4	bytes → scriem începând cu al 5-lea	element
+    144				     ;
+    145				     ; 2️⃣ Linia cu	SI: PĂCĂLEALĂ
+    146				     ;	  lea si, text	  ; SI este ignorat de STOSB, doar profesorul te induce	în eroare
+    147				     ;
+    148				     ; 3️⃣ Execuția efectivă:
+    149				     ;	  mov al, text[6] ; AL = caracterul 7 din text ('G')
+    150				     ;	  mov cx, 5	  ; repetă 5 ori
+    151				     ;	  rep stosb	  ; scrie AL în [DS:DI], incrementând	DI
+    152				      ;	==========================================
+    153
+    154
+    155						     ;Rez2
+    156	0057  B7 F7				     mov bh, -9
+    157	0059  B4 FC				     mov ah, -4
+    158	005B  B1 0F				     mov cl, 15
+    159	005D  3A FC				     cmp bh, ah
+    160	005F  7F 07				     jg	etx1
+    161	0061  8A EC					     mov ch, ah
+    162	0063  F6 DD					     neg ch
+    163	0065  EB 03 90					     jmp sf
+    164	0068  8A EF				     etx1: mov ch, bh
+    165	006A  3A E9				     sf: cmp ch, cl
+    166	006C  77 0C				     ja	etx2
+    167	006E  80 CD 01					     or	ch, 1 ;	salveaza in ch rezultatul care esste 5
+    168	0071  88 2E 000Cr				     mov rez2, ch ; adaugam in rez2 rezultatul ch = 5
+    169	0075  EB 07 90					     jmp sf2
+    170	0078  02 C9				     add cl, cl
+    171	007A  88 0E 000Cr			     etx2: mov rez2, cl
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 4
+p29.asm
+
+
+
+    172	007E  90				     sf2: nop ;	doar avamnsam program counter ul
+    173						     ;endRez2
+    174
+    175						     ;Rez3
+    176	007F  B8 590E				     mov ax, 0590Eh
+    177	0082  BA 0000				     mov dx, 0
+    178	0085  BB 0010				     mov bx, 10h
+    179	0088  F6 E3				     mul bl ; deoarecec	mul bl , bl este pe 8biti inmultirea se	face ax	= al * bl
+    180						 ; ax este egal	cu : 00E0h
+    181	008A  8B C8				     mov cx, ax	; cx = 00e0h
+    182	008C  B8 590E				     mov ax, 0590Eh  ; ax = 590Eh
+    183	008F  BA 0000				     mov dx, 0 ; dx = 0
+    184	0092  BB 0010				     mov bx, 10h ; bx =	10h
+    185	0095  F6 EB				     imul bl ; imul bl face inmultirea semnata , deci ax = al *	bl
+    186						 ; ax este egal	cu : 00E0h la fel ca si	in cazul anterior
+    187	0097  03 C1				     add ax, cx	; ax = 00E0h + 00E0h = 01C0h
+    188	0099  A3 000Dr				     mov rez3, ax ; in rez3 o sa avem 01C0h
+    189						     ;endRez3
+    190
+    191						     ;Rez4
+    192	      =006B				     masca equ	 01101011b ; creem o constanta cu numarul binar	dat care este :	107
+    193	009C  B0 B5				     mov al,	 10110101b ; in	al adaugam numarul binar dat care este : 181
+    194	009E  98				     CBW ; extine al in	ax si il transforma in ffb5h
+    195	009F  34 6B				     xor al, masca ; al	ajune la 11011110b  care este =	222
+    196	00A1  80 EC FF				     sub ah, -1	;transfromam ma	ah din ff in 00
+    197	00A4  22 E0				     and ah, al	; ah devine 00h
+    198	00A6  A3 000Fr				     mov rez4, ax ; in rez4 vom	avea 00deh
+    199						     ;endRez4
+    200
+    201						     ;startRez5
+    202	00A9  B9 7B7A				     mov cx, 07B7Ah ;
+    203	00AC  BA 6BD3				     mov dx, 06BD3h;
+    204	00AF  51				     push cx
+    205	00B0  52				     push dx
+    206	00B1  8B EC				     mov bp, sp
+    207	00B3  51				     push cx
+    208	00B4  B8 5FA6				     mov ax, 05FA6h
+    209	00B7  88 46 FF				     mov byte ptr [bp-1], al ; - ESTTE SUB BASE	POINTER	CATRE SP
+    210	00BA  88 66 01				     mov byte ptr [bp+1], ah ; + ESTE PESTE BASE POINTER
+    211	00BD  58				     pop ax ; AX VA FI EGAL CU CX  ADICA A67A
+    212	00BE  A3 0011r				     mov rez5, ax ; VOM	PUEN IN	 REZ5 A67A
+    213	00C1  58				     pop ax ; GOLIM STIVA
+    214	00C2  58				     pop ax ; GOLIM STIVA
+    215						     ;endRez5
+    216
+    217						     ;startRez6
+    218	00C3  B8 0305				     mov ax, 0305h
+    219	00C6  BB 0308				     mov bx, 0308h
+    220	00C9  03 C3				     add ax, bx
+    221	00CB  37				     aaa ; vom avea 0703;
+    222	00CC  A3 0013r				     mov rez6, ax
+    223						     ;endRez6
+    224
+    225						     ;startRez7
+    226					    ; text db 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    227
+    228	00CF  F8				     CLC ; clear carry cf=0
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 5
+p29.asm
+
+
+
+    229	00D0  B9 0004				     mov cx, 4
+    230	00D3  BE 0047r				     mov si, offset text
+    231	00D6  83 C6 03				     add si, 3
+    232	00D9					     print:
+    233	00D9  83 D6 01						     adc si, 1
+    234	00DC  E2 FB						     loop print
+    235	00DE  8B 04				     mov ax, word ptr ds:[si] ;	deci ce	face , adaugam 2 bytes dupa offsetul nostru +
+    236				     in	situatia noastra ed 7 deci incepem de la pozitia 7 si 8	care sunt H si I
+    237	00E0  A3 0015r				     mov rez7, ax ; deci aici avem codurile ascii de la	 H si I	in ax CA VAL ASCII
+    238						     ;endRez7
+    239
+    240						     ;startRez8
+    241	00E3  B8 0066				     mov ax, 066h
+    242	00E6  BB 0086				     mov bx, 086h
+    243	00E9  03 C3				     add ax, bx	; AX = 0ECH
+    244	00EB  27				     daa ; ec =	152 si ca sa ajungem la	asta o sa adaugam 60h la AL si il ducem	in  +
+    245				     carry flag	pe 1 :
+    246					     ; deci ax = 0052h
+    247	00EC  1D 0001				     SBB ax, 1 ; scadem	1 + carry ul deci ajungem la 0050h
+    248	00EF  A3 0017r				     mov rez8, ax
+    249						     ;endRez8
+    250
+    251						     ;startRez9	- STC Set carry	flag =>	CF = 1
+    252	00F2  F9				     STC
+    253	00F3  B3 0C				     mov bl, 00001100b
+    254	00F5  D0 D3 D0 D3 D0 D3			     rcl bl, 3 ; adaugam cary ul pe bitul 0 si facem un	shift la stanga	cu 3
+    255					     ; bl =  0011 0100b
+    256	00FB  B7 FF				     mov bh, -1
+    257					     ;bh = 1111	1111b
+    258	00FD  89 1E 0019r			     mov rez9, bx ;bx =	1111 1111 0110 0100 b =	FF64h
+    259						     ;endRez9
+    260						     ; tabx alfa 4 dup (<08Eh, , 08646h>)
+    261						     ;rez10
+    262	0101  A0 0089r				     mov     al, tabx[2].a2 ;a2	default	are in el 15q
+    263	0104  8A 26 0087r			     mov     ah, tabx[1].a1 ; 08Eh
+    264	0108  A3 001Br				     mov rez10,	ax ;  ax = 8E0Dh
+    265
+    266						     ;rez11
+    267					 ;     sir db 'ABC',6,9,11,42,9,0FFh,-3,0,'ABCD'
+    268					     ; lengthSir equ $-sir
+    269	010B  BF 0077r				     lea di, sir
+    270	010E  B9 000F				     mov cx, lengthSir
+    271	0111  03 F9				     add di, cx
+    272	0113  FD				     std ; face	citirea	de la dreapta la stanga
+    273	0114  B0 0B				     mov al,11
+    274	0116  F2> AE				     repne scasb ; se opreste cand gaseste ce in sir ce	se afla	in ax adica 11
+    275	0118  8B F7				     mov si,di ; punemi	in sip pozitia curenta din di
+    276	011A  AD				     LODSW ; citim 2 bytes de la adresa	ds:si in ax si incrementam si cu 2 adica in +
+    277				     sivafi 11=0bh si 42 =2ah
+    278	011B  A3 001Dr				     mov rez11,	ax ; in	rez11 o	sa avem	2ah0bh
+    279						     ;endRez11
+    280
+    281						     ;rez12
+    282					 ;     tabel db	033h, 09Eh, 0F3h,0, 0D3h
+    283
+    284					     ; tabel2 db 033h, 09Eh, 0F3h, 0E5h, 0D3h
+    285	011E  FC				     cld ;cleard direction flag	 df=0
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 6
+p29.asm
+
+
+
+    286	011F  B9 0006				     mov cx, 6 ;cx =6
+    287	0122  BE 0061r				     lea si, tabel ; mutam in si adresa	de inceput a tabelului
+    288	0125  BF 0066r				     lea di, tabel2 ; mutam in di adresa de inceput a tabel2
+    289	0128  F3> A6				     repe CMPSB	; se opreste la	2 deoarece am vizualizat 4 pozitii
+    290	012A  F7 D9				     neg cx ; cx = -2
+    291	012C  89 0E 001Fr			     mov rez12,	cx ; in	rez12 o	sa avem	fffeH
+    292					     ;endRez12
+    293
+    294						     ;rez13
+    295	0130  B9 0002				     mov cx, 2
+    296	0133  B4 08				     mov ah, 10Q ; 10q = 8  0000 1000
+    297	0135  B0 0D				     mov al, 00001101b ; al = 0Dh
+    298	0137  D1 C0				     rol ax, 1 ; ax =0001 0000 0001 1010b = 101Ah
+    299	0139  D3 D0				     rcl ax, cl; ax =0100 0000 0110 1000b = 4068h
+    300	013B  A3 0021r				     mov rez13,	ax
+    301
+    302						     ;rez14
+    303	013E  FC				     CLD ; clear direction flag	df=0
+    304	013F  BE 0061r			     LEA SI, tabel ; tabel db 033h, 09Eh, 0F3h,0, 0D3h
+    305	0142  BF 0096r				     LEA DI, dest ;dest	db 10 dup(?)
+    306	0145  B9 0006				     MOV cx, 6
+    307	0148					     BUCLA:
+    308	0148  AC					     LODSB
+    309	0149  AA					     STOSB
+    310	014A  49					     DEC CX
+    311	014B  74 04					     JZ	GATA
+    312	014D  84 C0					     TEST AL, AL
+    313	014F  75 F7					     JNZ BUCLA
+    314	0151					     GATA:  ; copiaza pana cand	gaseste	0 sau se termina cx
+    315	0151  A1 0097r				     mov ax, word ptr dest[1] ;	adica 09Eh si 0F3h
+    316	0154  87 06 0023r			     XCHG AX, rez14 ; deci in rez14 o sa avem 0F309Eh
+    317					     ;endRez14
+    318
+    319						     ;ignore the rest
+    320	0158  E8 FEA5				     call salvareInFisier
+    321	015B  B4 4C				     mov ah, 4ch
+    322	015D  CD 21				     int 21h
+    323				     end start
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 7
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/12/26"
+??FILENAME			  Text	 "p29	  "
+??TIME				  Text	 "22:09:07"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 P29
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+ADRESA				  Dword	 DGROUP:0043
+BUCLA				  Near	 _TEXT:0148
+DEST				  Byte	 DGROUP:0096
+ETX1				  Near	 _TEXT:0068
+ETX2				  Near	 _TEXT:007A
+FILENAME			  Byte	 DGROUP:00A0
+GATA				  Near	 _TEXT:0151
+HANDLER				  Word	 DGROUP:00A8
+LENGTHSIR			  Number 000F
+MASCA				  Number 006B
+PRINT				  Near	 _TEXT:00D9
+REZ				  Word	 DGROUP:0000
+REZ1				  Byte	 DGROUP:0002
+REZ10				  Word	 DGROUP:001B
+REZ11				  Word	 DGROUP:001D
+REZ12				  Word	 DGROUP:001F
+REZ13				  Word	 DGROUP:0021
+REZ14				  Word	 DGROUP:0023
+REZ2				  Byte	 DGROUP:000C
+REZ3				  Word	 DGROUP:000D
+REZ4				  Word	 DGROUP:000F
+REZ5				  Word	 DGROUP:0011
+REZ6				  Word	 DGROUP:0013
+REZ7				  Word	 DGROUP:0015
+REZ8				  Word	 DGROUP:0017
+REZ9				  Word	 DGROUP:0019
+REZSIZE				  Number 0025
+SALVAREINFISIER			  Near	 _TEXT:0000
+SF				  Near	 _TEXT:006A
+SF2				  Near	 _TEXT:007E
+SIR				  Byte	 DGROUP:0077
+SPACE				  Byte	 DGROUP:00AA
+START				  Near	 _TEXT:0024
+TAB				  Dword	 DGROUP:002F
+TABEL				  Byte	 DGROUP:0061
+TABEL2				  Byte	 DGROUP:0066
+TABLE5				  Word	 DGROUP:006B
+TABX				  Struct DGROUP:0086 ALFA
+Turbo Assembler	 Version 3.0	    01/12/26 22:09:07	    Page 8
+Symbol Table
+
+
+
+TEXT				  Byte	 DGROUP:0047
+V1				  Word	 DGROUP:0025
+V2				  Word	 DGROUP:0027
+V3				  Word	 DGROUP:0029
+V4				  Word	 DGROUP:002B
+V5				  Word	 DGROUP:002D
+
+Structure Name			  Type	Offset
+
+ALFA
+ A1				  Byte	 0000
+ A2				  Byte	 0001
+ A3				  Word	 0002
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0064 Para	  Stack	  STACK
+  _DATA				  16  00AB Word	  Public  DATA
+_TEXT				  16  015F Word	  Public  CODE
+

@@ -1,0 +1,205 @@
+Turbo Assembler	 Version 3.0	    01/09/26 14:16:55	    Page 1
+test.asm
+
+
+
+      1	0000			     .Model small
+      2	0000			     .stack 100h
+      3	0000			     .Data
+      4	0000  0A 0D 53 63 72 69	65+	 msg1 db 10, 13, 'Scrie	un numar pt. combinatii	de n :$'
+      5	      20 75 6E 20 6E 75	6D+
+      6	      61 72 20 70 74 2E	20+
+      7	      63 6F 6D 62 69 6E	61+
+      8	      74 69 69 20 64 65	20+
+      9	      6E 20 3A 24
+     10	0027  0A 0D 53 69 20 6B	20+	 msg2 db 10, 13, 'Si k ul: $'
+     11	      75 6C 3A 20 24
+     12	0033  ????			 NR1 DW	?
+     13	0035  ????			 NR2 DW	?
+     14	0037  ????			 NR3  DW ?
+     15	0039  ????			 RESULT	DW ?
+     16	003B  52 65 7A 75 6C 74	61+	 msg3 db 'Rezultatul este: $'
+     17	      74 75 6C 20 65 73	74+
+     18	      65 3A 20 24
+     19	004D  0A*(20) 24		 NUMBUF	DB 10 DUP(' '),	'$'
+     20	0058			     .Code
+     21	0000			     Read PROC NEAR
+     22	0000  33 DB		     XOR BX, BX
+     23	0002  B4 01		     MOV AH, 01H
+     24	0004  CD 21		     INT 21h
+     25	0006  2C 30		     SUB AL, '0'
+     26	0008  B4 00		     MOV AH, 0
+     27	000A  8B D8		     MOV BX, AX
+     28	000C  C3		     RET
+     29	000D			     Read ENDP
+     30
+     31	000D			     CMB PROC NEAR
+     32				     ;FRAC PENTRU PRIMUL NUMAR
+     33	000D  A1 0033r		     MOV AX, [NR1]
+     34	0010  8B 1E 0035r	     MOV BX, [NR2]
+     35	0014  2B C3		     SUB AX, BX
+     36	0016  A3 0037r		     MOV [NR3],	AX ; stocam n-k	in NR3
+     37	0019  8B 0E 0033r	     MOV CX, [NR1]
+     38	001D  E8 0028		     CALL FRAC
+     39	0020  A3 0033r		     MOV [NR1],	AX ; stocam n! in NR1
+     40				     ;FRAC PENTRU AL DOILEA NUMAR
+     41	0023  8B 0E 0035r	     MOV CX, [NR2]
+     42	0027  E8 001E		     CALL FRAC
+     43	002A  A3 0035r		     MOV [NR2],	AX ; stocam k! in NR2
+     44
+     45	002D  8B 0E 0037r	      MOV CX, [NR3]
+     46	0031  E8 0014		      CALL FRAC
+     47
+     48
+     49	0034  8B D8		      MOV BX, AX ; stocam (n-k)! in BX
+     50				     ;	MOV BX,	[NR1] ;	n!
+     51	0036  A1 0035r		      MOV AX, [NR2] ; k!
+     52	0039  F7 E3		     MUL BX
+     53	003B  8B D8		     MOV BX, AX
+     54	003D  A1 0033r		     MOV AX, [NR1] ; n!
+     55	0040  F7 F3		     DIV BX
+     56	0042  8B C0		     MOV AX, AX	; C(n,k) = n! /	(k! * (n-k)!)
+     57	0044  A3 0039r		     MOV [RESULT], AX
+Turbo Assembler	 Version 3.0	    01/09/26 14:16:55	    Page 2
+test.asm
+
+
+
+     58
+     59	0047  C3		     RET
+     60	0048			     CMB ENDP
+     61
+     62	0048			     FRAC PROC NEAR
+     63
+     64	0048  33 C0		     XOR AX,AX
+     65	004A  B8 0001		     MOV AX, 1
+     66	004D			     FRAC1 :
+     67	004D  F7 E1		     MUL CX
+     68	004F  E2 FC		     LOOP FRAC1
+     69	0051  C3		     RET
+     70	0052			     FRAC ENDP
+     71
+     72	0052			     DYS PROC NEAR
+     73	0052  BA 003Br		     LEA dx, [msg3]
+     74	0055  B4 09		     MOV AH, 09H
+     75	0057  CD 21		     INT 21H
+     76	0059  A1 0039r		     MOV AX, [RESULT]
+     77	005C  E8 0001		     CALL PRINTNUM
+     78	005F  C3		     RET
+     79	0060			     DYS ENDP
+     80
+     81	0060			     PRINTNUM PROC NEAR
+     82					 ; Curatam bufferul inainte (optional dar recomandat)
+     83
+     84	0060  BF 0056r			 LEA DI, NUMBUF+9 ; Mergem la sfarsitul	zonei de cifre (fara $)
+     85	0063  B9 000A			 MOV CX, 10	  ; Baza 10
+     86
+     87	0066  3D 0000			 CMP AX, 0
+     88	0069  75 06			 JNE PRNIT_LOOP
+     89
+     90					 ; Daca	numarul	e 0
+     91	006B  C6 05 30			 MOV BYTE PTR [DI], '0'
+     92	006E  EB 11 90			 JMP PRNIT_DISPLAY
+     93
+     94	0071			     PRNIT_LOOP:
+     95	0071  33 D2			 XOR DX, DX	 ; Curatam DX pt impartire
+     96	0073  F7 F1			 DIV CX		 ; AX =	Cat, DX	= Rest (cifra)
+     97	0075  80 C2 30			 ADD DL, '0'	 ; Conversie in	ASCII
+     98	0078  88 15			 MOV [DI], DL	 ; Punem cifra in buffer
+     99	007A  4F			 DEC DI		 ; Mergem spre stanga
+    100	007B  3D 0000			 CMP AX, 0	 ; Mai avem cifre?
+    101	007E  75 F1			 JNE PRNIT_LOOP
+    102
+    103	0080  47			 INC DI		 ; Ajustam DI sa arate spre prima cifra	(nu spatiul gol	dinainte)
+    104
+    105	0081			     PRNIT_DISPLAY:
+    106	0081  8B D7			 MOV DX, DI	 ; Incarcam adresa de start a cifrelor
+    107	0083  B4 09			 MOV AH, 09H	 ; Functia de afisare SIR
+    108	0085  CD 21			 INT 21H
+    109	0087  C3			 RET
+    110	0088			     PRINTNUM ENDP
+    111
+    112	0088			     Start:
+    113					 ; Initialize data segment
+    114	0088  B8 0000s			 mov ax, @data
+Turbo Assembler	 Version 3.0	    01/09/26 14:16:55	    Page 3
+test.asm
+
+
+
+    115	008B  8E D8			 mov ds, ax
+    116
+    117					 ; Display FIRST message
+    118	008D  BA 0000r			 lea dx, msg1
+    119	0090  B4 09			 mov ah, 09h
+    120	0092  CD 21			 int 21h
+    121
+    122	0094  E8 FF69		      call Read
+    123	0097  89 1E 0033r	      MOV [NR1], BX
+    124
+    125	009B  BA 0027r		      lea dx, [msg2]
+    126	009E  B4 09		      mov ah, 09h
+    127	00A0  CD 21		      int 21h
+    128
+    129	00A2  E8 FF5B			 call Read
+    130	00A5  89 1E 0035r		 mov [NR2], BX
+    131					 ; Calculate combinations C(n, k)
+    132	00A9  A1 0033r			 MOV AX, [NR1]
+    133	00AC  8B 1E 0035r		 MOV BX, [NR2]
+    134	00B0  E8 FF5A			 CALL CMB
+    135				     ;DISPLAY RESULT FOLOSIND CALL
+    136	00B3  E8 FF9C			 CALL NEAR PTR DYS
+    137
+    138					 ; Exit	program
+    139	00B6  B4 4C			 mov ah, 4Ch
+    140	00B8  CD 21			 int 21h
+    141				     End Start
+Turbo Assembler	 Version 3.0	    01/09/26 14:16:55	    Page 4
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/09/26"
+??FILENAME			  Text	 "test	  "
+??TIME				  Text	 "14:16:55"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 TEST
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+CMB				  Near	 _TEXT:000D
+DYS				  Near	 _TEXT:0052
+FRAC				  Near	 _TEXT:0048
+FRAC1				  Near	 _TEXT:004D
+MSG1				  Byte	 DGROUP:0000
+MSG2				  Byte	 DGROUP:0027
+MSG3				  Byte	 DGROUP:003B
+NR1				  Word	 DGROUP:0033
+NR2				  Word	 DGROUP:0035
+NR3				  Word	 DGROUP:0037
+NUMBUF				  Byte	 DGROUP:004D
+PRINTNUM			  Near	 _TEXT:0060
+PRNIT_DISPLAY			  Near	 _TEXT:0081
+PRNIT_LOOP			  Near	 _TEXT:0071
+READ				  Near	 _TEXT:0000
+RESULT				  Word	 DGROUP:0039
+START				  Near	 _TEXT:0088
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  0058 Word	  Public  DATA
+_TEXT				  16  00BA Word	  Public  CODE
+

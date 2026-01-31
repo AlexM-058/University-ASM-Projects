@@ -1,0 +1,122 @@
+Turbo Assembler	 Version 3.0	    01/14/26 12:56:25	    Page 1
+7f.asm
+
+
+
+      1				     ;fibonacii	recusrsiv
+      2
+      3	0000			     .model small
+      4	0000			     .stack 100h
+      5	0000			     .data
+      6	0000  0007			 n dw 7
+      7	0002  61 6C 20 37 20 6C	65+	 sir db	'al 7 lea element este : $'
+      8	      61 20 65 6C 65 6D	65+
+      9	      6E 74 20 65 73 74	65+
+     10	      20 3A 20 24
+     11	001B  ????			 rez dw	?
+     12	001D			     .code
+     13	0000			     rec proc near
+     14	0000  3D 0000		     cmp ax, 0
+     15	0003  74 18		     je	fin
+     16	0005  3D 0001		     cmp ax, 1
+     17	0008  74 13		     je	fin
+     18
+     19	000A  50		     push ax
+     20	000B  48		     dec ax
+     21	000C  E8 FFF1		     call rec
+     22
+     23	000F  5B		     pop bx
+     24	0010  50		     push ax
+     25
+     26	0011  8B C3		     mov ax, bx
+     27	0013  2D 0002		     sub ax, 2
+     28
+     29	0016  E8 FFE7		     call rec
+     30
+     31	0019  5A		     pop dx
+     32	001A  03 C2		     add ax, dx
+     33	001C  C3		     ret
+     34
+     35	001D			     fin:
+     36	001D  B8 0001		     mov ax, 1
+     37	0020  C3		     ret
+     38
+     39	0021			     rec endp
+     40
+     41
+     42
+     43	0021			     Start:
+     44
+     45	0021  B8 0000s		     mov ax, @data
+     46	0024  8E D8		     mov ds, ax
+     47
+     48	0026  A1 0000r		     mov ax, [n]
+     49	0029  E8 FFD4		     call rec
+     50	002C  A3 001Br		     mov [rez],	ax
+     51	002F  BF 0002r		     mov di, offset sir
+     52	0032  B4 09		     mov ah,09h
+     53	0034  CD 21		     int 21h
+     54	0036  A1 001Br		     mov ax, [rez]
+     55	0039  BB 000A		     mov bx , 10
+     56	003C  B9 0000		     mov cx, 0
+     57	003F			     et1:
+Turbo Assembler	 Version 3.0	    01/14/26 12:56:25	    Page 2
+7f.asm
+
+
+
+     58	003F  BA 0000			 mov dx,0
+     59	0042  F7 F3			 div bx
+     60	0044  52			 push dx
+     61	0045  41			 inc cx
+     62	0046  3D 0000			 cmp ax,0
+     63	0049  75 F4			 jne et1
+     64	004B			     et2:
+     65	004B  5A			 pop dx
+     66	004C  B4 02			 mov ah,02h
+     67	004E  80 C2 30			 add dl,'0'
+     68	0051  CD 21			 int 21h
+     69	0053  E2 F6			 loop et2
+     70	0055  B4 4C			 mov ah,4ch
+     71	0057  CD 21			 int 21h
+     72				     end start
+Turbo Assembler	 Version 3.0	    01/14/26 12:56:25	    Page 3
+Symbol Table
+
+
+
+
+Symbol Name			  Type	 Value
+
+??DATE				  Text	 "01/14/26"
+??FILENAME			  Text	 "7f	  "
+??TIME				  Text	 "12:56:25"
+??VERSION			  Number 0300
+@32BIT				  Text	 0
+@CODE				  Text	 _TEXT
+@CODESIZE			  Text	 0
+@CPU				  Text	 0101H
+@CURSEG				  Text	 _TEXT
+@DATA				  Text	 DGROUP
+@DATASIZE			  Text	 0
+@FILENAME			  Text	 7F
+@INTERFACE			  Text	 00H
+@MODEL				  Text	 2
+@STACK				  Text	 DGROUP
+@WORDSIZE			  Text	 2
+ET1				  Near	 _TEXT:003F
+ET2				  Near	 _TEXT:004B
+FIN				  Near	 _TEXT:001D
+N				  Word	 DGROUP:0000
+REC				  Near	 _TEXT:0000
+REZ				  Word	 DGROUP:001B
+SIR				  Byte	 DGROUP:0002
+START				  Near	 _TEXT:0021
+
+Groups & Segments		  Bit Size Align  Combine Class
+
+DGROUP				  Group
+  STACK				  16  0100 Para	  Stack	  STACK
+  _DATA				  16  001D Word	  Public  DATA
+_TEXT				  16  0059 Word	  Public  CODE
+
